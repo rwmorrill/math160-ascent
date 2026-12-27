@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math 160 Ascent — Daily Mental Math Climb</title>
+
+  <!-- Google Fonts: Newsreader (alpine editorial serif), Inter (clean UI sans), JetBrains Mono (elevation & math input) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp LaTeX math typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            snow: '#F7F8F6',
+            alpine: '#1E2A32',
+            pine: {
+              DEFAULT: '#2E6B56',
+              light: '#EAF3EF',
+              dark: '#1F4A3B',
+            },
+            skyaccent: '#3B6E8C',
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.35s ease-out forwards',
+            'pop': 'pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'shake': 'shake 0.35s ease-in-out',
+            'flag-wave': 'flagWave 1.8s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(8px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            pop: {
+              '0%': { opacity: '0', transform: 'scale(0.95)' },
+              '100%': { opacity: '1', transform: 'scale(1)' },
+            },
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%': { transform: 'translateX(-6px)' },
+              '40%': { transform: 'translateX(6px)' },
+              '60%': { transform: 'translateX(-4px)' },
+              '80%': { transform: 'translateX(4px)' },
+            },
+            flagWave: {
+              '0%, 100%': { transform: 'rotate(0deg)' },
+              '50%': { transform: 'rotate(6deg)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F7F8F6;
+      color: #1E2A32;
+      -webkit-font-smoothing: antialiased;
+    }
+    .dark body {
+      background-color: #0F171D;
+      color: #E8EEF2;
+    }
+    .katex-display {
+      margin: 0.65rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+    /* Smooth transition for the climber marker along the SVG mountain */
+    #climberGroup {
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #progressTrail {
+      transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .summit-flag-cloth {
+      transform-origin: left center;
+      animation: flagWave 2.2s ease-in-out infinite;
+    }
+    /* Subtle confetti burst particles */
+    .confetti-dot {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confettiFall 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.6); opacity: 0; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 120, 130, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 120, 130, 0.45); }
+    #world { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: -1; image-rendering: pixelated; }
+    body { background-color: #5aa9e6; }
+    .panel { background: rgba(255,255,255,0.93); border: 2px solid #1E2A32; border-radius: 18px; box-shadow: 0 5px 0 rgba(30,42,50,0.35); }
+    .dark .panel { background: rgba(18,27,38,0.92); border-color: #6b7f99; }
+    #viewGap { height: clamp(170px, 34vh, 380px); }
+    .title-art { color: #fff; text-shadow: 0 3px 0 #1E2A32, 2px 0 0 #1E2A32, -2px 0 0 #1E2A32, 0 -2px 0 #1E2A32; }
+    .confetti-dot { z-index: 70; }
+    .shake-now { animation: shake 0.35s ease-in-out; }
+    @keyframes shake { 0%,100% { transform: translateX(0) } 20% { transform: translateX(-6px) } 40% { transform: translateX(6px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+  <canvas id="world" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div class="bg-[#1E2A32] dark:bg-white text-white dark:text-[#1E2A32] text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <span id="toastText">Copied!</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-[#F7F8F6]/90 dark:bg-[#0F171D]/90 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button id="brandBtn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-[#2E6B56] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 20h18L14 6l-3.5 6L8 9 3 20z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight leading-none text-[#1E2A32] dark:text-white">Math 160 Ascent</h1>
+          <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">Daily 4-problem mental math climb</p>
+        </div>
+      </button>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Streak Pill -->
+        <button id="openStatsBtn" title="Your Ascent Stats" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm text-sm font-mono font-semibold transition-all">
+          <span>🔥</span>
+          <span id="headerStreak">0</span>
+        </button>
+
+        <!-- Archive Switcher -->
+        <button id="openArchiveBtn" title="Practice Other Days" class="p-2 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Archive">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <!-- Instructor Manage Button (Hidden) -->
+        <button id="openManageBtn" class="hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1E2A32] dark:bg-white text-white dark:text-[#1E2A32] text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span class="hidden sm:inline">Manage</span>
+        </button>
+
+        <button id="muteBtn" type="button" title="Sound on/off" aria-label="Toggle sound" class="p-2 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-base leading-none">🔊</button>
+
+        <!-- Dark Mode Toggle -->
+        <button id="themeToggleBtn" title="Toggle Dark Mode" class="p-2 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Toggle theme">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-4 flex flex-col">
+
+    <div id="archiveBanner" class="hidden mb-3 panel px-4 py-2 flex items-center justify-between gap-3 text-sm">
+      <span>🗺️ Practice Mode: <strong id="archiveBannerLabel">Day 1</strong></span>
+      <button id="returnTodayBtn" class="text-xs font-semibold underline underline-offset-2">Back to Today</button>
+    </div>
+
+    <!-- MAIN PAGE -->
+    <section id="homeSection" class="flex-1 flex flex-col items-center justify-between text-center py-4" style="min-height:78vh">
+      <div>
+        <h2 class="title-art font-serif font-bold text-4xl sm:text-6xl leading-tight">Math 160 Ascent</h2>
+        <p class="inline-block mt-2 panel px-4 py-1.5 font-mono text-xs sm:text-sm"><span id="ascentDayBadge"></span> &bull; <span id="ascentDateLabel"></span></p>
+      </div>
+      <button id="beginBtn" type="button" class="px-10 py-4 rounded-2xl bg-[#2E6B56] hover:bg-[#245745] text-white font-bold text-lg border-2 border-[#1E2A32] shadow-[0_6px_0_#1E2A32] active:translate-y-1 active:shadow-[0_2px_0_#1E2A32]">Begin Ascent</button>
+    </section>
+
+    <!-- ONE PROBLEM AT A TIME -->
+    <section id="problemSection" class="hidden">
+      <div id="mainCard">
+        <div class="panel p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span id="stageLabel" class="text-xs font-mono font-bold uppercase tracking-wider text-[#2E6B56] dark:text-emerald-400"></span>
+            <div class="flex items-center gap-2 text-xs font-mono font-bold">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800">⛰️ <span id="elevationValue">0</span> / 20</span>
+              <span id="potentialPointsPill" class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-[#2E6B56] dark:text-emerald-300">Worth <span id="potentialPointsValue">5</span> <span id="potentialPointsUnit">pts</span></span>
+            </div>
+          </div>
+          <div id="promptBox" class="w-full text-center text-base sm:text-lg leading-relaxed overflow-x-auto"></div>
+        </div>
+
+        <!-- open space so the scene shows through -->
+        <div id="viewGap"></div>
+
+        <form id="answerForm" class="panel p-3 sm:p-4">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="answerInput" type="text" autocomplete="off" autocapitalize="off" placeholder="Your answer" inputmode="numeric" class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-[#1E2A32] dark:text-white font-mono text-base focus:outline-none focus:ring-2 focus:ring-[#2E6B56]/50" />
+            <button id="submitBtn" type="submit" class="px-6 py-3 rounded-xl bg-[#2E6B56] hover:bg-[#245745] text-white font-semibold text-sm shrink-0">Submit Answer</button>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1 mt-2">
+            <span>Spaces &amp; case are ignored.</span>
+            <span id="wrongCounterLabel" class="font-mono">Incorrect guesses: 0</span>
+          </div>
+        </form>
+      </div>
+
+        <div id="navRow" class="hidden mt-3 flex justify-between gap-2">
+          <button id="prevStageBtn" type="button" class="hidden px-5 py-2.5 rounded-xl border-2 border-[#1E2A32] dark:border-slate-400 bg-white dark:bg-slate-800 font-semibold text-sm">&larr; Previous Problem</button>
+          <button id="nextStageBtn" type="button" class="ml-auto px-5 py-2.5 rounded-xl border-[3px] border-white shadow-[0_0_0_2px_#1E2A32,0_4px_10px_rgba(0,0,0,0.35)] bg-[#1E2A32] text-white font-semibold text-sm">Next Problem &rarr;</button>
+        </div>
+
+      <!-- hints and solutions sit underneath the answer box -->
+      <div id="feedbackBanner" class="hidden mt-3 p-3.5 rounded-2xl text-sm font-medium"></div>
+
+      <div id="hintArea" class="mt-3">
+        <div id="hintLockedBar" class="panel px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">🔒 <span id="hintLockedText"></span></div>
+        <button id="revealHintBtn" type="button" class="hidden w-full panel px-4 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-200">💡 <span id="revealHintLabel">Show Unlocked Hint</span></button>
+        <div id="hintContentBox" class="hidden mt-2.5 panel p-4 text-sm">
+          <p class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1">Hint</p>
+          <div id="hintText" class="leading-relaxed"></div>
+        </div>
+      </div>
+
+      <div id="solutionPanel" class="hidden mt-3 panel p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="font-serif text-lg font-bold">Worked Solution</h3>
+          <span id="earnedBadge" class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-[#2E6B56] dark:bg-emerald-950 dark:text-emerald-300"></span>
+        </div>
+        <div class="mb-2.5 text-sm">Answer: <span id="officialAnswer" class="font-mono font-semibold bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded"></span></div>
+        <div id="solutionBody" class="p-3 rounded-xl bg-[#F7F8F6] dark:bg-slate-900/60 text-sm sm:text-base leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section id="completionSection" class="hidden panel px-4 sm:px-7 py-6 text-center">
+      <div class="text-3xl">🏔️</div>
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold">Summit Reached!</h2>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">You completed all 4 problems in <span id="compDayLabel"></span>.</p>
+      <div class="mt-4 grid grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-slate-100 dark:bg-slate-900 py-3">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Your Peak Score</div>
+          <div class="font-mono text-3xl font-bold text-[#2E6B56] dark:text-emerald-400"><span id="compTotalScore">0</span><span class="text-base text-slate-400"> / 20</span></div>
+        </div>
+        <div class="rounded-2xl bg-slate-100 dark:bg-slate-900 py-3">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-slate-500">Total Time</div>
+          <div id="compTotalTime" class="font-mono text-3xl font-bold">—</div>
+        </div>
+      </div>
+      <div id="compBreakdown" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div><div id="sumStreak" class="font-mono text-xl font-bold">0</div><div class="text-[11px] text-slate-500">Current streak</div></div>
+        <div><div id="sumMax" class="font-mono text-xl font-bold">0</div><div class="text-[11px] text-slate-500">Longest streak</div></div>
+        <div><div id="sumAvgTime" class="font-mono text-xl font-bold">—</div><div class="text-[11px] text-slate-500">Average time taken</div></div>
+        <div><div id="sumBestTime" class="font-mono text-xl font-bold">—</div><div class="text-[11px] text-slate-500">Shortest time taken</div></div>
+      </div>
+      <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="shareResultsBtn" type="button" class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-[#2E6B56] hover:bg-[#245745] text-white font-semibold text-sm">Share Results</button>
+        <button id="reviewSolutionsBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-2xl border-2 border-slate-300 dark:border-slate-600 text-sm font-medium">Review Solutions</button>
+      </div>
+      <pre id="sharePreviewBox" class="mt-4 mx-auto max-w-md p-3 rounded-xl bg-slate-100 dark:bg-slate-900 font-mono text-xs text-left whitespace-pre-wrap"></pre>
+    </section>
+  </main>
+
+  <!-- ============================================================ -->
+  <!-- STATS MODAL                                                   -->
+  <!-- ============================================================ -->
+  <div id="statsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#162028] w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-pop">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="font-serif text-xl font-bold">Climbing Stats</h2>
+        <button id="closeStatsBtn" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-3 gap-3 text-center mb-5">
+          <div>
+            <div id="statTotal" class="font-mono text-3xl font-bold">0</div>
+            <div class="text-xs text-slate-500 mt-1">Ascents</div>
+          </div>
+          <div>
+            <div id="statStreak" class="font-mono text-3xl font-bold text-orange-500">0</div>
+            <div class="text-xs text-slate-500 mt-1">Streak</div>
+          </div>
+          <div>
+            <div id="statMax" class="font-mono text-3xl font-bold">0</div>
+            <div class="text-xs text-slate-500 mt-1">Best</div>
+          </div>
+        </div>
+        <p class="text-xs text-center text-slate-500 dark:text-slate-400 leading-relaxed">
+          Complete all 4 problems each day to keep your streak alive, regardless of how many tries it takes!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ARCHIVE MODAL                                                 -->
+  <!-- ============================================================ -->
+  <div id="archiveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#162028] w-full max-w-md max-h-[80vh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="font-serif text-xl font-bold">Practice Archive</h2>
+        <button id="closeArchiveBtn" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+      <div id="archiveList" class="p-4 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- INSTRUCTOR QUESTION MANAGER MODAL                             -->
+  <!-- ============================================================ -->
+  <div id="manageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-[#162028] w-full max-w-3xl max-h-[90vh] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold">Instructor Question Manager</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Customize daily 4-problem sets with live KaTeX preview. Export JSON to share or host.</p>
+        </div>
+        <button id="closeManageBtn" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">✕</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="px-6 py-3 bg-[#F7F8F6] dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="addSetBtn" class="px-3.5 py-1.5 rounded-xl bg-[#2E6B56] text-white text-xs sm:text-sm font-semibold hover:bg-[#245745] transition-colors">
+            + New Daily Set
+          </button>
+          <button id="exportJsonBtn" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700">
+            Export JSON
+          </button>
+          <button id="importJsonBtn" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700">
+            Import JSON
+          </button>
+          <input id="importFileInput" type="file" accept=".json" class="hidden" />
+        </div>
+        <button id="resetDefaultsBtn" class="text-xs font-medium text-slate-500 hover:text-red-600 dark:hover:text-red-400">
+          Reset Defaults
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <!-- Edit Set Form (hidden until adding/editing) -->
+        <form id="setEditorForm" class="hidden p-5 rounded-2xl bg-[#F7F8F6] dark:bg-slate-900/60 border-2 border-[#2E6B56]/30 space-y-5">
+          <input type="hidden" id="editSetIndex" value="-1" />
+          <div class="flex items-center justify-between">
+            <h3 id="setEditorTitle" class="font-serif text-lg font-bold">Edit Daily Set</h3>
+            <button type="button" id="cancelSetEditBtn" class="text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Cancel</button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Set Title / Theme</label>
+            <input id="setTitleInput" type="text" required placeholder="e.g. Day 1: Limits & Basic Rules" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+          </div>
+
+          <div id="setProblemsEditorContainer" class="space-y-4">
+            <!-- 4 problem editors injected dynamically -->
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#2E6B56] hover:bg-[#245745] text-white font-semibold text-sm shadow-sm">
+              Save Daily Set
+            </button>
+          </div>
+        </form>
+
+        <!-- List of Sets -->
+        <div id="setsListContainer" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="py-4 text-center text-xs text-white/80">
+    Math 160 Ascent &bull; Daily Mental Math Practice
+  </footer>
+
+  <script src="questions160.js"></script>
+  <script>
+/* ===================== PIXEL-ART WORLD =====================
+   Altitude is measured in points: 5 points = one screen height. */
+const Scene = (() => {
+  const PPS = 5;                       // points per screen
+  const LAND_SPEED = 12, BIRD_SPEED = 18;  // scenery pixels per second
+  const HR = 3;                        // canvas pixels per scenery pixel
+  const ANIMAL_SIZE = 1 / HR;          // animals use the fine pixels
+  const TOP = 17;                      // camera altitude at a perfect finish
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const irnd = (a, b) => Math.floor(rnd(a, b + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, v = y - yi, s = u*u*(3-2*u), t = v*v*(3-2*v);
+    return lerp(lerp(hash(xi,yi), hash(xi+1,yi), s), lerp(hash(xi,yi+1), hash(xi+1,yi+1), s), t); };
+
+  let cv, ctx, W = 320, H = 240, PS = 3;
+  let skyC, mtnC, cam = 0, camFrom = 0, camTo = 0, camStart = 0, camDur = 1, dirty = true, night = false;
+  let arriving = false, gapFn = () => null, menuFn = () => [], menus = [], menusAt = 0, level = -1;
+  const inMenu = (x, y, hw = 7, ht = 11) => menus.some(r => x + hw > r.l && x - hw < r.r && y > r.t && y - ht < r.b);
+  let trees = [], land = [], birds = [], flakes = [], clouds = [];
+
+  const yOf = a => (0.6 - (a - cam) / PPS) * H;       // altitude -> screen row
+  const altOf = y => cam + (0.6 - y / H) * PPS;       // screen row -> altitude
+  const mountain = () => {
+    const t = clamp(cam / TOP, 0, 1);
+    return { sy: lerp(0.31, 0.42, t) * H, half: lerp(0.56, 0.95, t) * W, ref: 0.75 * H, cx: W * 0.5 };
+  };
+  const halfAt = (m, y) => y < m.sy ? -1 : m.half * (y - m.sy) / (m.ref - m.sy);
+  const footAlt = x => 0.2 + 0.35 * noise(x / 40, 7) - 0.1;
+  const onGround = (x, y) => { const a = altOf(y), m = mountain(); return a < footAlt(x) || Math.abs(x - m.cx) < halfAt(m, y) - 6; };
+  const trailX = a => W * (0.5 + 0.15 * Math.sin(a * 1.15 + 1.9) * clamp(1 - a / 22, 0.25, 1));
+
+  /* ---------- pixel drawing helpers ---------- */
+  function kit(g, k = 1) {
+    const R = (x, y, w, h, c) => { g.fillStyle = c;
+      if (k === 1) return g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      const x0 = Math.round(x * k), y0 = Math.round(y * k);
+      g.fillRect(x0, y0, Math.max(1, Math.round((x + w) * k) - x0), Math.max(1, Math.round((y + h) * k) - y0)); };
+    const E = (cx, cy, rx, ry, c) => { for (let y = -Math.ceil(ry); y <= ry; y++) { const k = 1 - (y*y)/(ry*ry + 0.4); if (k <= 0) continue;
+      const half = rx * Math.sqrt(k); R(cx - half, cy + y, Math.max(1, half * 2), 1, c); } };
+    const L = (x0, y0, x1, y1, c, th = 1) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1-x0), Math.abs(y1-y0))));
+      for (let i = 0; i <= n; i++) R(lerp(x0,x1,i/n) - th/2 + 0.5, lerp(y0,y1,i/n) - th/2 + 0.5, th, th, c); };
+    const T = (p, c) => { const ys = p.map(q => q[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) {
+      const xs = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i+1) % p.length];
+        if ((a[1] <= y + 0.5) !== (b[1] <= y + 0.5)) xs.push(a[0] + (y + 0.5 - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+      xs.sort((m, n) => m - n); for (let i = 0; i + 1 < xs.length; i += 2) R(xs[i], y, Math.max(1, xs[i+1] - xs[i]), 1, c); } };
+    return { R, E, L, T };
+  }
+  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  function outline(c, col = [30, 24, 34]) {
+    const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data, w = c.width, h = c.height;
+    const solid = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) solid[i] = p[i*4+3] > 100;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y*w + x; if (solid[i]) continue;
+      if ((x && solid[i-1]) || (x < w-1 && solid[i+1]) || (y && solid[i-w]) || (y < h-1 && solid[i+w])) p.set([col[0], col[1], col[2], 230], i*4); }
+    g.putImageData(d, 0, 0); return c;
+  }
+  const cache = new Map();
+  const sprite = (key, w, h, draw, k = 1) => { let c = cache.get(key); if (!c) { c = canvas(w, h); draw(kit(c.getContext('2d'), k)); outline(c); cache.set(key, c); } return c; };
+
+  const ANIMAL_SCALE = 0.9;
+
+  /* ---------- land animals (face right, feet on the bottom row) ---------- */
+  const LAND = {
+    beaver: { band: [-0.7, 1.3], anim: 'slap'  },
+    coyote: { band: [-0.9, 1.3], anim: 'pant' },
+    puma:   { band: [3.4, 7.4], anim: 'lick' },
+    duck:   { band: [-0.6, -0.1], anim: 'graze', speed: 8 },
+    rabbit: { band: [-0.9, 1.3], anim: 'graze' },
+    deer:   { band: [3.4, 7.4],  anim: 'graze' },
+    moose:  { band: [3.4, 7.4],  anim: 'graze' },
+    bear:   { band: [8.4, 12.4], anim: 'shake' },
+    polarbear: { band: [8.4, 12.4], anim: 'shake' },
+    wolf:   { band: [8.4, 12.4], anim: 'howl'  },
+    ram:    { band: [14, 17.4], anim: 'graze' },
+    ewe:    { band: [14, 17.4], anim: 'graze' },
+    goat:   { band: [14, 17.4], anim: 'graze' },
+  };
+  function drawLand(kind, pose, f) {
+    const W_ = 48, H_ = 42, base = 40;
+    return sprite(`${kind}-${pose}-${f}`, W_, H_, ({ R, E, L, T }) => {
+      const step = pose === 'walk' ? [[2,-2,-2,2],[0,0,0,0],[-2,2,2,-2],[0,0,0,0]][f] : [0,0,0,0];
+      const leg = (x, len, w, c, i) => { L(x, base - len, x + step[i], base - 1, c, w); R(x + step[i] - w/2 + 0.5, base - 1, w + 1, 2, '#2a2024'); };
+      const graze = pose === 'graze', bite = graze && f % 2 ? 1 : 0;
+      if (kind === 'duck') {                                     // mallard drake, sitting on the water
+        const bob = pose === 'walk' ? f % 2 : 0;
+        T([[12,37],[9,28],[18,32]], '#efeae0'); R(9, 27, 4, 2, '#1c1a22'); E(19, 33, 11, 4.5, '#a8a4a0'); R(11, 35, 17, 3, '#8b8682'); E(27, 33, 4.5, 4.5, '#7a3f2e');
+        T([[13,31],[23,31],[17,35]], '#6f6258'); R(15, 33, 6, 2, '#3b55a8');
+        if (pose === 'graze') {                                  // head down, bill in the water
+          const peck = f % 2, hy = 34 + peck;
+          L(27, 31, 32, hy - 1, '#1f8a58', 5); E(33, hy, 4.5, 3.5, '#1f8a58'); R(28, 32, 4, 1, '#ffffff'); R(36, hy, 5, 3, '#f2c12e'); R(33, hy - 2, 2, 2, '#14101a');
+          if (peck) for (const [x, y] of [[40,32],[43,35],[45,30]]) R(x, y, 2, 2, '#e4f6ff');
+          return;
+        }
+        const hy = 24 + bob;
+        L(27, 31, 30, hy + 2, '#1f8a58', 5); E(31, hy, 4.5, 4, '#1f8a58'); R(27, hy + 5, 6, 1, '#ffffff'); R(34, hy, 7, 3, '#f2c12e'); R(32, hy - 2, 2, 2, '#14101a');
+        return;
+      }
+      if (kind === 'beaver' && pose.startsWith('swim')) {        // only head, back and tail above the water
+        const up = pose === 'swimslap' ? [6, 9, 0, 0][f] : 0, bob = pose === 'swim' ? f % 2 : 0;
+        L(14, 36, 9, 36 - up, '#4a3128', 3); E(7, 36 - up, 6, 1.6, '#4a3128');
+        T([[11,38],[14,33],[20,31 + bob],[26,32 + bob],[30,38]], '#8a5a36');
+        const hy = 32 + bob;
+        E(31, hy, 6, 5, '#8a5a36'); E(35, hy + 2, 3, 2.2, '#c99a6c'); R(28, hy - 7, 3, 3, '#6b4228'); R(33, hy - 2, 2, 2, '#14101a'); R(37, hy, 2, 2, '#3a2420');
+        return;
+      }
+      if (kind === 'beaver') {
+        const up = pose === 'slap' ? [6, 9, 0, 0][f] : 0;
+        L(14, 34, 9, 37 - up, '#4a3128', 3); E(7, 37 - up, 6, 2.4, '#4a3128'); L(4, 37 - up, 10, 37 - up, '#6b4a3a');
+        E(21, 32, 10, 7, '#8a5a36'); E(22, 35, 7, 4, '#b98555');
+        E(31, 28, 6, 5.5, '#8a5a36'); E(35, 30, 3, 2.5, '#c99a6c'); R(28, 21, 3, 3, '#6b4228'); R(33, 26, 2, 2, '#14101a'); R(37, 28, 2, 2, '#3a2420'); R(35, 32, 2, 2, '#fff6dd');
+        R(16 + step[0]/2, 37, 4, 3, '#4a3128'); R(27 + step[1]/2, 37, 4, 3, '#4a3128');
+        if (pose === 'slap' && f >= 2) { for (const [x, y] of [[1,31],[4,28],[10,30],[13,33],[2,35]]) R(x, y + (f - 2) * 2, 2, 2, '#bfe6ff'); }
+        return;
+      }
+      if (kind === 'rabbit') {
+        const c = '#b9a48c', d = '#8f7a66', hopping = pose === 'walk' && f % 2 === 0;
+        E(14, 32, 3, 3, '#f7f3ea');
+        E(21, 32, 8, 6.5, c); E(19, 35, 5.5, 4, d);
+        R(15 - (hopping ? 3 : 0), 38, 9, 3, d); L(25, 33, 28 + (hopping ? 3 : 0), 39, c, 4); R(27 + (hopping ? 3 : 0), 39, 4, 2, c);
+        const hx = graze ? 31 : 30, hy = graze ? 34 + bite : 24;
+        L(26, 31, hx, hy, c, 5); E(hx + 1, hy, 4.5, 4, c);
+        L(hx - 1, hy - 3, hx - (graze ? 7 : 3), hy - (graze ? 8 : 13), d, 3);
+        L(hx + 1, hy - 3, hx - (graze ? 3 : 0), hy - (graze ? 10 : 14), c, 3);
+        R(hx + 2, hy - 1, 2, 2, '#14101a'); R(hx + 5, hy + 1, 2, 2, '#d9837f');
+        if (graze) for (const x of [35, 38, 41]) R(x, 38 - (x % 2), 1, 3, '#3f7a36');
+        return;
+      }
+      if (kind === 'deer') {
+        const c = '#b57a45', d = '#8c5a33';
+        leg(13, 12, 2, d, 0); leg(27, 12, 2, d, 1); E(20, 25, 11, 6, c); E(20, 28, 8, 3, '#dcb68a'); E(9, 23, 2.5, 3, '#f4ead8');
+        leg(16, 12, 2, c, 2); leg(30, 12, 2, c, 3);
+        const hx = graze ? 36 : 34, hy = graze ? 33 + bite : 13;
+        L(28, 23, hx - 1, hy + 1, c, 5); E(hx + 1, hy, 4, 3.5, c); R(hx + 4, hy, 4, 3, c); R(hx + 7, hy, 2, 2, '#2a2024'); R(hx + 1, hy - 1, 2, 2, '#14101a');
+        T([[hx-3,hy-2],[hx-6,hy-6],[hx-1,hy-4]], c);
+        L(hx, hy - 3, hx - 2, hy - 10, '#e9d9b0'); L(hx - 1, hy - 7, hx + 2, hy - 10, '#e9d9b0'); L(hx + 2, hy - 3, hx + 6, hy - 8, '#e9d9b0');
+        return;
+      }
+      if (kind === 'moose') {
+        const c = '#5b3a2a', d = '#422a20';
+        leg(10, 16, 3, d, 0); leg(27, 16, 3, d, 1); E(19, 22, 13, 8, c); E(26, 18, 7, 6, c);
+        leg(14, 16, 3, '#6d4a35', 2); leg(31, 16, 3, '#6d4a35', 3);
+        const hx = graze ? 36 : 35, hy = graze ? 31 + bite : 14;
+        L(29, 19, hx, hy, c, 7); E(hx + 2, hy + 1, 4.5, 4, c); E(hx + 7, hy + 4, 4, 3.5, '#8a6248'); R(hx + 9, hy + 4, 2, 2, '#2a2024'); R(hx + 3, hy - 1, 2, 2, '#14101a');
+        L(hx, hy + 4, hx + 1, hy + 9, d, 2);
+        const a = '#d8c092';
+        T([[hx,hy-3],[hx-11,hy-7],[hx-12,hy-12],[hx-4,hy-9]], a); for (const k of [-11,-8,-5]) L(hx+k, hy-10, hx+k-1, hy-14, a, 2);
+        T([[hx+2,hy-3],[hx+10,hy-8],[hx+10,hy-11],[hx+4,hy-8]], a); for (const k of [6,9]) L(hx+k, hy-9, hx+k+1, hy-13, a, 2);
+        return;
+      }
+      if (kind === 'bear' || kind === 'polarbear') {
+        const polar = kind === 'polarbear', c = polar ? '#f6f3e6' : '#6a4330', d = polar ? '#d6d0bd' : '#4c2f22', muzzle = polar ? '#e4dcc4' : '#b58a62';
+        leg(12, 9, 5, d, 0); leg(28, 9, 5, d, 1); E(20, 27, 14, 10, c); E(27, 24, 8, 8, c);
+        leg(16, 9, 5, c, 2); leg(32, 9, 5, c, 3);
+        if (pose === 'roar') {                                   // head up, jaws open
+          const sh = f % 2;
+          E(34 + sh, 17, 7, 6.5, c); E(29 + sh, 12, 2.5, 2.5, c); E(35 + sh, 10, 2.5, 2.5, c);
+          T([[37+sh,13],[46+sh,9],[46+sh,13],[38+sh,18]], muzzle); R(44 + sh, 8, 3, 3, '#1c1418');
+          T([[38+sh,19],[45+sh,15],[44+sh,23],[37+sh,23]], '#8c2f35'); T([[37+sh,22],[44+sh,22],[42+sh,26],[35+sh,23]], muzzle);
+          R(43 + sh, 15, 1, 2, '#fff'); R(41 + sh, 16, 1, 2, '#fff'); R(42 + sh, 21, 1, 2, '#fff'); R(34 + sh, 14, 2, 2, '#14101a');
+          if (f % 4 > 0) { L(46, 3, 47, 1, '#fff'); L(47, 19, 48, 19, '#fff'); L(46, 26, 47, 28, '#fff'); }
+          return;
+        }
+        if (pose === 'shake') {                                  // fur shake
+          const j = [-2, 2, -2, 2][f];
+          E(20 + j, 27, 14, 10, c); E(27 - j, 24, 8, 8, c);
+          for (let i = 0; i < 7; i++) L(9 + i*4 + j, 19 + (i % 2), 9 + i*4 - j, 14 + (i % 2), c, 2);
+          E(35 + j, 23, 7, 6.5, c); E(31 + j*1.5, 17, 2.5, 2.5, c); E(38 + j*1.5, 17, 2.5, 2.5, c); E(40 + j, 25, 4, 3, muzzle); R(43 + j, 23, 2, 3, '#1c1418'); L(35 + j, 22, 37 + j, 22, '#14101a');
+          for (const [x, y] of [[4,20],[7,10],[17,7],[29,8],[45,14],[3,31],[46,30]]) L(x + j, y, x - j, y - 2, '#e8cfb4');
+          return;
+        }
+        E(35, 23, 7, 6.5, c); E(31, 17, 2.5, 2.5, c); E(38, 17, 2.5, 2.5, c); E(40, 25, 4, 3, muzzle); R(43, 23, 2, 3, '#1c1418'); R(36, 21, 2, 2, '#14101a');
+        return;
+      }
+      if (kind === 'coyote') {
+        const c = '#b89466', d = '#8c6c46', pant = pose === 'pant', t = pant ? f % 2 : 0;
+        T([[13,27],[3,33],[5,37],[15,31]], d); R(2, 33, 4, 4, '#2a2024');
+        leg(15, 12, 2, d, 0); leg(28, 12, 2, d, 1); E(21, 27 + t*0.5, 10, 4.5 + t*0.5, c); E(21, 30, 7, 2, '#ead9b8');
+        leg(18, 12, 2, c, 2); leg(31, 12, 2, c, 3);
+        const hy = 20 + t;
+        L(29, 27, 33, hy + 1, c, 5); E(35, hy, 4.5, 4, c); T([[31,hy-2],[30,hy-12],[35,hy-4]], d); T([[35,hy-4],[39,hy-12],[40,hy-2]], c);
+        R(38, hy, 8, 3, '#ead9b8'); R(44, hy - 1, 3, 2, '#1c1418'); R(37, hy - 2, 2, 2, '#14101a');
+        if (pant) { R(39, hy + 3, 5, 2, '#5a2630'); R(40, hy + 4, 3, 3 + t*3, '#ef7f8c'); if (t) { R(46, hy + 3, 2, 1, '#fff'); R(46, hy + 6, 2, 1, '#fff'); } }
+        return;
+      }
+      if (kind === 'puma') {
+        const c = '#c99355', d = '#9c6d3c', pale = '#eeddbd';
+        if (pose === 'lick') {                                   // sitting, one paw raised
+          const t = f % 2;
+          L(14, 37, 5, 38, c, 3); L(5, 38, 3, 33, c, 3); R(2, 31, 3, 3, '#3d2a20');
+          E(17, 33, 8, 6.5, c); R(18, 38, 9, 3, d);
+          T([[14,30],[25,19],[31,23],[28,37],[16,38]], c); E(27, 28, 3, 6, pale);
+          L(27, 28, 27, 38, d, 4); R(25, 38, 5, 3, c);
+          const hx = 30, hy = 18 + t;
+          E(hx, hy, 6, 5.5, c); E(hx - 4, hy - 5, 2, 2.5, d); E(hx + 2, hy - 6, 2, 2.5, c); E(hx + 4, hy + 2, 3, 2.5, pale);
+          L(29, 31, 38, 27, c, 4); E(39, 26 - t, 2.5, 3, pale);
+          L(hx, hy, hx + 3, hy, '#14101a'); R(hx + 6, hy, 2, 2, '#3d2a20'); L(hx + 6, hy + 3, 38, 24 - t, '#ef7f8c', 2);
+          return;
+        }
+        L(10, 27, 3, 31, c, 3); L(3, 31, 2, 24, c, 3); R(1, 21, 3, 4, '#3d2a20');
+        leg(13, 11, 3, d, 0); leg(28, 11, 3, d, 1); E(21, 27, 13, 5.5, c); E(21, 30, 9, 2.5, pale);
+        leg(17, 11, 3, c, 2); leg(32, 11, 3, c, 3);
+        L(30, 26, 35, 22, c, 6); E(37, 21, 5.5, 5, c); E(34, 16, 2, 2.5, d); E(39, 16, 2, 2.5, c); E(41, 23, 3, 2.5, pale); R(43, 21, 2, 2, '#3d2a20'); R(39, 19, 2, 2, '#14101a');
+        return;
+      }
+      if (kind === 'wolf') {
+        const c = '#8b909c', d = '#666a78', howl = pose === 'howl';
+        T([[11,24],[1,28],[2,33],[13,29]], d); R(1, 30, 4, 3, '#dfe2e8');
+        leg(14, 12, 3, d, 0); leg(28, 12, 3, d, 1); E(21, 27, 11, 5.5, c); E(21, 30, 8, 2.5, '#d5d8df');
+        leg(17, 12, 3, c, 2); leg(31, 12, 3, c, 3);
+        if (howl) { L(29, 26, 34, 17, c, 7); E(34, 16, 4.5, 4, c); T([[35,13],[40,3],[43,6],[38,17]], c); R(41, 3, 3, 2, '#1c1418'); L(39, 14, 42, 8, '#d5d8df', 2);
+          T([[30,15],[27,8],[34,13]], d); L(32, 16, 35, 15, '#14101a');
+          if (f % 4 > 0) { R(43, 1, 2, 2, '#fff'); if (f % 4 > 1) R(46, 6, 2, 2, '#fff'); } }
+        else { L(29, 27, 34, 21, c, 7); E(35, 20, 5.5, 5, c); T([[31,17],[32,9],[36,15]], d); T([[36,15],[40,9],[40,18]], c); R(38, 21, 8, 4, '#d5d8df'); R(44, 20, 3, 3, '#1c1418'); R(37, 18, 2, 2, '#f2c230'); }
+        return;
+      }
+      const goat = kind === 'goat', c = goat ? '#f2f0ea' : '#a98463', d = goat ? '#cfccc4' : '#846449';
+      leg(13, 11, 3, d, 0); leg(27, 11, 3, d, 1); E(20, 26, 11.5, 7, c);
+      if (goat) { E(25, 23, 6, 5, c); L(14, 30, 26, 31, d, 2); } else E(10, 25, 3, 5, '#f1e6d2');
+      leg(17, 11, 3, c, 2); leg(30, 11, 3, c, 3);
+      const hx = graze ? 36 : 34, hy = graze ? 32 + bite : 17;
+      L(28, 25, hx, hy, c, 6); E(hx + 1, hy, 4.5, 4, c); R(hx + 4, hy, 4, 4, c); R(hx + 7, hy + 1, 2, 2, '#2a2024'); R(hx + 2, hy - 1, 2, 2, '#14101a');
+      if (goat) { L(hx - 1, hy - 3, hx - 3, hy - 9, '#3b353b', 2); L(hx + 2, hy - 3, hx + 2, hy - 9, '#3b353b', 2); L(hx + 4, hy + 4, hx + 3, hy + 8, c, 2); }
+      else if (kind === 'ram') { const h = '#dcc393'; L(hx, hy - 4, hx - 5, hy - 6, h, 3); L(hx - 5, hy - 6, hx - 7, hy - 1, h, 3); L(hx - 7, hy - 1, hx - 4, hy + 3, h, 3); L(hx - 4, hy + 3, hx - 1, hy + 1, h, 2); }
+      else { L(hx - 1, hy - 3, hx - 3, hy - 7, '#8d7a5c', 2); L(hx - 3, hy - 7, hx - 5, hy - 8, '#8d7a5c', 2); }
+    }, ANIMAL_SCALE);
+  }
+
+  /* ---------- birds ---------- */
+  const BIRDS = {
+    woodpecker: { s: 0.95, body:'#1f1d24', wing:'#2c2a33', tip:'#f7f7f4', crown:'#dd2f2f', crest: 1, stripe:'#ffffff', beak:'#8d8a92', neck: 2, v: 18 },
+    seagull:  { s: 1.0,  body:'#f6f7fa', wing:'#b9c2cf', tip:'#23232c', beak:'#f4b731', v: 20 },
+    songbird: { s: 0.6,  body:'#f0c531', wing:'#5b4a32', tip:'#33291c', head:'#f0c531', beak:'#d96f27', v: 26, fast: 1 },
+    magpie:   { s: 0.85, body:'#1d1f2b', wing:'#2b5d8c', tip:'#f4f4f6', belly:'#f4f4f6', beak:'#14141a', tail: 9, v: 22 },
+    crow:     { s: 0.9,  body:'#23222d', wing:'#353448', tip:'#15141c', beak:'#4a4854', v: 19 },
+    heron:    { s: 1.25, body:'#7f9ab8', wing:'#5c789a', tip:'#2c3a52', head:'#e8edf2', beak:'#e3a52f', neck: 7, legs: 1, v: 13 },
+    pigeon:   { s: 0.75, body:'#9aa0ae', wing:'#7a8092', tip:'#3c3f4c', head:'#66788e', belly:'#b9bdc8', beak:'#e8c4b0', v: 24, group: 1, fast: 1 },
+    goldeneagle: { s: 1.4, body:'#5a3a24', wing:'#6e4a2c', tip:'#2f1d12', head:'#c9983f', beak:'#f0c33c', v: 17, soar: 1 },
+    snowowl:  { s: 1.1,  body:'#f7f7f4', wing:'#e8e9e6', tip:'#9a9ea6', face:'#ffffff', beak:'#3c3a40', v: 14 },
+    barnowl:  { s: 1.0,  body:'#d9a45c', wing:'#bd8844', tip:'#7a5630', belly:'#fbf3e2', face:'#fdf8ee', beak:'#d6b290', v: 14 },
+    vulture:  { s: 1.4,  body:'#33261f', wing:'#2a1f1a', tip:'#8d8177', head:'#c4453c', beak:'#e9ddc8', v: 12, soar: 1 },
+    crane:    { s: 1.35, body:'#b3afaa', wing:'#97928e', tip:'#56504e', crown:'#c93a34', beak:'#4a4446', neck: 8, legs: 1, v: 14 },
+    falcon:   { s: 0.95, body:'#4a586e', wing:'#3c485c', tip:'#232a38', head:'#262b36', belly:'#eadfc8', beak:'#f0c33c', v: 34, soar: 1 },
+    redtail:  { s: 1.15, body:'#7b4a2c', wing:'#68402a', tip:'#33211a', belly:'#ecdab8', tailc:'#c2502a', beak:'#f0c33c', v: 18, soar: 1 },
+    pelican:  { s: 1.45, body:'#f4f1ea', wing:'#e3dfd6', tip:'#2b2930', beak:'#f08a2c', pouch:'#f6b64a', neck: 3, v: 13 },
+    goose:    { s: 1.15, body:'#8a735c', wing:'#6f5b47', tip:'#3b3028', head:'#17161c', belly:'#d9cfc0', cheek:'#ffffff', beak:'#17161c', neck: 6, v: 19, group: 1 },
+    mallard:  { s: 0.95, body:'#9b8e84', wing:'#77685e', tip:'#3b55a8', head:'#1f8a58', collar:'#ffffff', belly:'#cfc6bc', beak:'#f2c12e', neck: 3, v: 22, group: 1, fast: 1 },
+  };
+  const POOLS = [['woodpecker','seagull','songbird','magpie','crow','heron'], ['pigeon','goldeneagle','snowowl','barnowl'],
+                 ['vulture','crane','falcon','redtail'], ['pelican','goose','mallard']];
+  function drawBird(kind, f) {
+    const b = BIRDS[kind], s = b.s;
+    return sprite(`${kind}-${f}`, 56, 44, ({ R, E, L, T }) => {
+      const cx = 24, cy = 22, lift = [-11, -4, 8, -4][f] * s;
+      T([[cx+1,cy-1],[cx-3*s,cy+lift*0.8-1],[cx+4*s,cy-2]], b.tip);                          // far wing
+      if (b.legs) { L(cx-5*s, cy+2, cx-17*s, cy+5, '#3d3438'); L(cx-4*s, cy+4, cx-15*s, cy+8, '#3d3438'); }
+      const tl = (b.tail || 4) * s; T([[cx-6*s,cy-2],[cx-6*s-tl,cy-3],[cx-6*s-tl,cy+3],[cx-6*s,cy+2]], b.tailc || (b.tail ? b.body : b.wing));
+      E(cx, cy, 8*s, 4*s, b.body); if (b.belly) E(cx+1, cy+1.8*s, 6*s, 2*s, b.belly);
+      const n = (b.neck || 0) * s, hx = cx + 7*s + n, hy = cy - 2*s - n*0.35, neckC = b.head && b.neck && kind === 'goose' ? b.head : b.body;
+      if (n) L(cx + 5*s, cy - s, hx, hy, neckC, Math.max(2, Math.round(2.5*s)));
+      const hr = (b.face ? 4.6 : 3.2) * s; E(hx, hy, hr, hr * 0.92, b.head || b.body);
+      if (b.collar) L(hx - 3*s, hy + 3*s, hx + s, hy + 2*s, b.collar);
+      if (b.face) { E(hx+s, hy, 3.4*s, 3.2*s, b.face); R(hx, hy-1, 2, 2, '#14101a'); R(hx+3*s, hy-1, 2, 2, '#14101a'); R(hx+2*s-0.5, hy+1, 2, 2, b.beak); }
+      else { const bl = (b.neck ? 5 : 3) * s + (b.pouch ? 5 : 0);
+        T([[hx+2*s,hy-1.6*s],[hx+2*s+bl,hy+0.4],[hx+2*s,hy+1.4*s]], b.beak); if (b.pouch) T([[hx+2*s,hy+1],[hx+2*s+bl-1,hy+1],[hx+3*s,hy+6]], b.pouch);
+        R(hx + s*0.6, hy - 1.4*s, s < 0.8 ? 1 : 2, s < 0.8 ? 1 : 2, kind === 'goose' ? '#fff' : '#14101a'); }
+      if (b.cheek) E(hx - 0.5, hy + 1.2, 1.8, 1.5, b.cheek);
+      if (b.stripe) L(hx - 3*s, hy + 1.5, hx + 3*s, hy + 1, b.stripe);
+      if (b.crest) T([[hx - 5*s, hy - 1.5*s], [hx - 1*s, hy - 7*s], [hx + 3*s, hy - 2*s]], b.crown);
+      else if (b.crown) R(hx - 1, hy - 3.5*s, 3*s, 2, b.crown);
+      const span = [[cx-5*s,cy-1],[cx-9*s,cy+lift],[cx-3*s,cy+lift*0.9],[cx+4*s,cy-1],[cx,cy+2]];
+      T(span, b.wing);                                                                       // near wing
+      T([[cx-9*s,cy+lift],[cx-3*s,cy+lift*0.9],[cx-4.5*s,cy+lift*0.55],[cx-8*s,cy+lift*0.62]], b.tip);
+    }, ANIMAL_SCALE);
+  }
+
+  /* ---------- trees & cabin ---------- */
+  function drawTree(size, snow, hue) {
+    return sprite(`tree-${size}-${snow}-${hue}`, size + 4, Math.round(size * 1.5) + 4, ({ R, T }) => {
+      const w = size, h = Math.round(size * 1.5), cx = w/2 + 2, tiers = 4;
+      const greens = [['#1f5c45','#2f7a57'], ['#17483f','#256150'], ['#2b6b3f','#468c4c']][hue];
+      R(cx - 1.5, h - 5, 3, 7, '#5a3b2a');
+      for (let i = tiers - 1; i >= 0; i--) {
+        const top = 2 + i * h * 0.19, bot = top + h * 0.36, hw = w/2 * (0.45 + 0.55 * (i + 1) / tiers);
+        T([[cx, top], [cx + hw, bot], [cx - hw, bot]], greens[0]); T([[cx, top], [cx, bot], [cx - hw, bot]], greens[1]);
+        if (snow) { const k = snow === 2 ? 0.6 : 0.34; T([[cx, top], [cx + hw*k, top + (bot-top)*k], [cx, top + (bot-top)*k*0.7], [cx - hw*k, top + (bot-top)*k]], '#f4f9ff');
+          if (snow === 2) { R(cx - hw + 1, bot - 1, hw*0.5, 1, '#e4eefb'); R(cx + hw*0.4, bot - 1, hw*0.5, 1, '#c9d9ee'); } }
+      }
+    });
+  }
+  function drawCabin() {
+    return sprite('cabin', 64, 50, ({ R, T, E, L }) => {
+      R(44, 8, 6, 14, '#7d6a68'); R(43, 7, 8, 3, '#5d4e50');
+      R(10, 24, 44, 24, '#8a5634'); for (let y = 27; y < 48; y += 4) R(10, y, 44, 1, '#5e3822');
+      for (let y = 25; y < 47; y += 4) { R(8, y, 4, 3, '#a8704a'); R(52, y, 4, 3, '#a8704a'); }
+      T([[3,26],[32,6],[61,26]], '#a3403a'); L(3, 26, 32, 6, '#f4f9ff', 3); L(32, 6, 61, 26, '#dbe7f5', 3); T([[14,26],[32,13],[50,26]], '#764427');
+      R(27, 33, 11, 15, '#4a2c1c'); R(35, 40, 2, 2, '#f2c94c');
+      for (const x of [15, 42]) { R(x, 31, 9, 9, '#4a2c1c'); R(x+1, 32, 7, 7, '#ffd66b'); R(x+4, 32, 1, 7, '#8a5634'); R(x+1, 35, 7, 1, '#8a5634'); }
+      R(29, 19, 6, 5, '#ffd66b');
+    });
+  }
+  const cabinX = () => Math.round(Math.max(34, W * 0.24));
+  const CABIN_A = -0.55, pondX = () => W * 0.74, POND_A = -0.35;
+  const pondRX = () => Math.min(46, W * 0.2), POND_RY = 10;
+  // 1 at the pond's edge, under 1 on the water, 3 at three times the pond's radius
+  const pondDist = (x, y, shrinkX = 0, shrinkY = 0) => Math.hypot((x - pondX()) / (pondRX() - shrinkX), (y - yOf(POND_A)) / (POND_RY - shrinkY));
+
+  /* ---------- background layers ---------- */
+  const rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const ZONES = [[-9, '#6fae4c','#5f9a43'], [1.6, '#4f8a4a','#42753f'], [5.5, '#7c8a55','#69784c'], [9, '#83808a','#6d6a78'], [12.5, '#c3cede','#a9b6cc'], [14.5, '#eef4fc','#cdddf0']]
+    .map(([a, x, y]) => [a, rgb(x), rgb(y)]);
+
+  function paintBackground() {
+    const t = clamp(cam / TOP, 0, 1), sg = skyC.getContext('2d'), k = kit(sg);
+    const top = night ? mix(rgb('#0b1026'), rgb('#050818'), t) : mix(rgb('#5aa9e6'), rgb('#2d5fb0'), t);
+    const bot = night ? mix(rgb('#2c3a68'), rgb('#3a3560'), t) : mix(rgb('#cdeeff'), rgb('#ffd9c0'), t);
+    const bands = 22; for (let i = 0; i < bands; i++) { k.R(0, i*H/bands, W, H/bands + 1, `rgb(${mix(top, bot, i/(bands-1)).map(Math.round)})`); }
+    if (night) for (let i = 0; i < W*H/700; i++) k.R(hash(i,1)*W, hash(i,2)*H*0.7, 1, 1, '#dfe8ff');
+    k.E(W*0.82, H*0.16, 11, 11, night ? '#eef1ff' : '#fff3b0');
+    for (const [base, amp, col, par, seed] of [[0.5, 0.2, night ? '#27345c' : '#9dc0e0', 0.22, 3], [0.6, 0.15, night ? '#1d2849' : '#7ba3c9', 0.42, 11]]) {
+      for (let x = 0; x < W; x += 2) {
+        const n = noise(x/34, seed)*0.7 + noise(x/11, seed+1)*0.22 + noise(x/4, seed+2)*0.08;
+        const y = H * (base - amp*n*1.6 + amp*0.4 + t*par);
+        k.R(x, y, 2, H - y + 1, col); if (n > 0.55) k.R(x, y, 2, (n - 0.55)*40 + 2, night ? '#8f9cc4' : '#eef6ff');
+      }
+    }
+    const g = mtnC.getContext('2d'), img = g.createImageData(W, H), p = img.data, m = mountain();
+    const scroll = Math.round(cam * H / PPS), dim = night ? [0.45, 0.5, 0.72] : [1, 1, 1];
+    for (let y = 0; y < H; y++) {
+      const a = altOf(y), wy = y - scroll;
+      const jl = (noise(wy/13, 2) - 0.5)*16 + (noise(wy/4, 4) - 0.5)*5, jr = (noise(wy/13, 9) - 0.5)*16 + (noise(wy/4, 6) - 0.5)*5;
+      const half = halfAt(m, y), tx = trailX(a);
+      for (let x = 0; x < W; x++) {
+        const meadow = a < footAlt(x);
+        const dx = x - m.cx;
+        if (!meadow && !(half >= 0 && dx > -half - jl*Math.min(1, half/20) && dx < half + jr*Math.min(1, half/20))) continue;
+        const r = hash(x, wy);
+        const za = a + (noise(x/9, wy/7) - 0.5)*2.2 + (r - 0.5)*0.35;
+        let z = ZONES[0]; for (const q of ZONES) if (za >= q[0]) z = q;
+        let c = noise(x/14, wy/6) > 0.52 ? z[2] : z[1];
+        let shade = 1;
+        if (!meadow) {
+          const ridge = (noise(wy/22, 15) - 0.5)*28 + (y - m.sy)*0.16;
+          shade = dx > ridge ? 0.74 : 1;
+          if (noise(x/5 + wy/9, wy/3.2) > 0.73) shade *= 0.86;
+          const cap = y - m.sy - (noise(x/7, 21)*0.11 + 0.055)*H;
+          if (cap < 0 || (a > 10.5 && noise(x/16, wy/8) > lerp(0.82, 0.55, clamp((a - 10.5)/4, 0, 1)))) c = ZONES[5][1];
+        } else if (a > footAlt(x) - 0.07) shade = 1.18;
+        if (r > 0.965) shade *= 1.14; else if (r < 0.03) shade *= 0.86;
+        if (meadow && r > 0.993) c = r > 0.9965 ? [255, 235, 120] : [255, 170, 190];
+        const d = Math.abs(x - tx + (noise(wy/5, 30) - 0.5)*3);
+        if (d < 2.6 && y > m.sy + 8) c = a > 13.5 ? [176, 190, 214] : (r > 0.8 ? [170, 130, 88] : [198, 160, 112]);
+        const i = (y*W + x)*4;
+        p[i] = c[0]*shade*dim[0]; p[i+1] = c[1]*shade*dim[1]; p[i+2] = c[2]*shade*dim[2]; p[i+3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    const gk = kit(g);
+    const fx = m.cx, fy = m.sy;                                       // summit flag
+    gk.R(fx, fy - 14, 1, 16, '#4a3428'); gk.T([[fx+1,fy-14],[fx+12,fy-10],[fx+1,fy-6]], '#e24b4b');
+    const py = yOf(POND_A);
+    if (py > -20 && py < H + 20) { gk.E(pondX(), py, pondRX(), POND_RY, night ? '#1d3a66' : '#3f8fc4'); gk.E(pondX() - 6, py - 2, Math.min(30, W*0.13), 4, night ? '#2b4d80' : '#6fb6de'); }
+    dirty = false;
+  }
+
+  /* ---------- world population ---------- */
+  function plantTrees() {
+    trees = [];
+    for (let a = -1.9; a < 17.5; a += 0.5) {
+      const dens = a < 1 ? 1 : clamp(1 - (a - 1)/15, 0.07, 1);
+      const n = Math.round(dens * 8 * Math.max(0.7, W/260) + Math.random() - 0.5);
+      for (let i = 0; i < n; i++) {
+        const alt = a + rnd(0, 0.5), x = rnd(0, 1);
+        trees.push({ x, a: alt, size: Math.round(rnd(11, alt < 1 ? 24 : 20) / 2) * 2, snow: alt > 12.5 ? 2 : alt > 8 ? 1 : 0, hue: irnd(0, 2) });
+      }
+    }
+  }
+  function populate() {
+    land = [];
+    const add = (kinds, n) => { for (let i = 0; i < n; i++) { const kind = pick(kinds), [lo, hi] = LAND[kind].band;
+      land.push({ kind, x: rnd(0.12, 0.88), a: rnd(lo + (lo > 13 ? 0.8 : 0), Math.min(hi, lo + (hi - lo)*(lo > 13 ? 0.95 : 0.75))), dir: pick([-1, 1]), sinceTurn: 9, wait: 0, vx: 0, va: 0, state: 'walk', t: rnd(0.2, 1.2), age: rnd(0, 9) }); } };
+    // every level has 4 animals: three regulars and a surprise
+    const roll = Math.random;
+    add(['rabbit'], 3); add([roll() < 0.8 ? 'beaver' : 'coyote'], 1);
+    add(['deer'], 3);   add([roll() < 0.7 ? 'moose' : 'puma'], 1);
+    const r = roll();
+    add(['wolf'], 3);   add([r < 0.2 ? 'bear' : r < 0.3 ? 'polarbear' : 'wolf'], 1);
+    add(['ewe'], 1); add(['goat'], 1); add(['ewe', 'goat'], 1); add(['ram'], 1);
+    add(['duck'], 1);
+    for (const o of land) if (o.kind === 'duck' || o.kind === 'beaver') {
+      o.x = (pondX() + rnd(-0.5, 0.5) * pondRX() + (o.kind === 'duck' ? -8 : 8)) / W; o.a = POND_A + rnd(-0.03, 0.03); }
+  }
+  function setLevel(n) {
+    n = clamp(n, 0, 3); if (n === level) return; level = n; birds = [];
+    const pool = [...POOLS[n]].sort(() => Math.random() - 0.5).slice(0, irnd(3, Math.min(4, POOLS[n].length)));
+    pool.forEach((kind, i) => {
+      const b = BIRDS[kind], dir = pick([-1, 1]), x = rnd(0.3, 0.7), y = 0.24 + (i + Math.random()*0.7) * 0.34 / pool.length;
+      const count = b.group ? irnd(1, 3) : (kind === 'songbird' ? 2 : 1);
+      for (let j = 0; j < count; j++) birds.push({ kind, dir, x: x - dir*j*0.07, y: y + (j % 2 ? 0.035 : 0)*(j ? 1 : 0) + j*0.008, v: b.v*(b.group ? 1 : rnd(0.85, 1.15)), ph: rnd(0, 9) });
+    });
+  }
+
+  /* ---------- simulation ---------- */
+  /* ---------- where land animals may stand ----------
+     Biomes: 0 meadow, 1 forest, 2 rock, 3 snow (including the snowy cap on the peak).
+     An animal may roam one biome either side of home. Only the beaver may use the pond. */
+  const HOME = { duck: 0, rabbit: 0, beaver: 0, coyote: 0, deer: 1, moose: 1, puma: 1, wolf: 2, bear: 2, polarbear: 2, ram: 3, ewe: 3, goat: 3 };
+  const EDGES = [1.6, 8, 12.8];          // altitudes where one biome becomes the next
+
+  // 0 means the spot is fine; bigger means further into forbidden ground
+  function trouble(o, x, a) {
+    const y = yOf(a), m = mountain(), home = HOME[o.kind];
+    const none = { sky: 0, biome: 0, pond: 0, edge: 0, range: 0, water: 0 };
+    if (o.kind === 'duck') return { ...none, water: Math.max(0, pondDist(x, y, 7, 3) - 1) };   // never leaves the water
+    const sky = onGround(x, y) ? 0 : Math.max(1, Math.abs(x - m.cx) - (halfAt(m, y) - 6));
+    let biome = 0;
+    if (home + 1 < 3) {                  // keep out of the biomes too far above
+      biome = Math.max(0, a - EDGES[home + 1]);
+      const cap = m.sy + (noise(x / 7, 21) * 0.11 + 0.055) * H + 3 - y;
+      if (cap > 0) biome += cap;
+    }
+    if (home - 1 > 0) biome += Math.max(0, EDGES[home - 2] - a);
+    let pond = 0;
+    if (o.kind !== 'beaver') pond = Math.max(0, 1 - Math.hypot((x - pondX()) / (pondRX() + 8), (y - yOf(POND_A)) / (POND_RY + 5)));
+    const range = o.kind === 'beaver' ? Math.max(0, pondDist(x, y) - 3) : 0;       // beaver stays near its pond
+    return { ...none, sky, biome, pond, range, edge: Math.max(0, 9 - x, x - (W - 9)) };
+  }
+  const allowed = (o, x, a) => { const t = trouble(o, x, a); return Object.values(t).every(v => !v); };
+  // a step is fine if it never makes anything worse (so an animal can always walk back out)
+  const noWorse = (from, to) => Object.keys(to).every(k => to[k] <= from[k] + 1e-6);
+
+  // nearest permitted spot that no menu covers, reachable in a straight line
+  function escapeSpot(o) {
+    const [lo, hi] = LAND[o.kind].band, x0 = o.x * W, y0 = yOf(o.a);
+    let best = null, bd = Infinity;
+    for (let i = 0; i < 160; i++) {
+      const x = rnd(9, W - 9), a = rnd(lo - 1.5, hi + 1.5), y = yOf(a);
+      if (y < 12 || y > H - 2 || !allowed(o, x, a) || inMenu(x, y)) continue;
+      const d = Math.hypot(x - x0, y - y0);
+      if (d >= bd) continue;
+      let prev = trouble(o, x0, o.a), clear = true;
+      for (let k = 1; k <= 8 && clear; k++) { const next = trouble(o, lerp(x0, x, k/8), lerp(o.a, a, k/8)); clear = noWorse(prev, next); prev = next; }
+      if (clear) { bd = d; best = { x, a }; }
+    }
+    return best;
+  }
+
+  function placeArrivals() {
+    arriving = false;
+    const from = cam;
+    const onScreen = new Set(land.filter(o => { const y = yOf(o.a); return y > 8 && y < H && onGround(o.x * W, y); }));
+    const top0 = scrollY / PS;                                         // the page scrolls back to the top
+    const shown = menus; menus = shown.map(r => ({ ...r, t: r.t + top0, b: r.b + top0 }));
+    const gap = gapFn(), cy = gap === null ? 0.55 * H : (gap + scrollY) / PS + 4;
+    const behindMenu = new Set([...onScreen].filter(o => inMenu(o.x * W, yOf(o.a))));
+    cam = camTo;
+    for (const o of land) {
+      if (o.kind === 'duck' || o.kind === 'beaver') continue;          // they live at the pond
+      const [lo, hi] = LAND[o.kind].band;
+      // an animal you can see stays put, as long as it is still allowed where it is
+      if (onScreen.has(o) && !behindMenu.has(o) && allowed(o, o.x * W, o.a)) continue;
+      if (hi < cam - 0.3 || lo > cam + 2) continue;
+      let spot = null;
+      for (let i = 0; i < 300 && !spot; i++) {
+        const spread = 1 + i / 80;
+        const x = W * (0.5 + (Math.random() - Math.random()) * 0.3 * spread), y = cy + (Math.random() - Math.random()) * 0.14 * H * spread;
+        const a = altOf(y);
+        if (a > lo - 0.6 && a < hi + 0.6 && allowed(o, x, a) && !inMenu(x, y)) spot = { x, a };
+      }
+      spot = spot || escapeSpot(o);
+      if (spot) Object.assign(o, { x: spot.x / W, a: spot.a, goal: null, state: 'rest', t: rnd(0.2, 1), hold: true });
+    }
+    cam = from; menus = shown;
+  }
+
+  /* ---------- walking ---------- */
+  // an animal may only turn around once in a while, so it can never flicker back and forth
+  const canFace = (o, dx) => Math.abs(dx) < 2 || Math.sign(dx) === o.dir || o.sinceTurn > 1.2;
+  const face = (o, dx) => { if (Math.abs(dx) >= 2 && Math.sign(dx) !== o.dir) { o.dir = Math.sign(dx); o.sinceTurn = 0; } };
+  const rest = (o, t) => { o.state = 'rest'; o.t = t; o.goal = null; };
+
+  // pick a direction whose first few steps are clear; otherwise stand still for a moment
+  function chooseWalk(o) {
+    const [lo, hi] = LAND[o.kind].band, x = o.x * W, y = yOf(o.a), here = trouble(o, x, o.a);
+    const gap = gapFn(), covered = inMenu(x, y);
+    const want = gap === null ? null : clamp(altOf(gap / PS) - 0.15, lo, hi);
+    for (let i = 0; i < 24; i++) {
+      const ang = rnd(0, Math.PI * 2);
+      let dx = Math.cos(ang), dy = Math.sin(ang) * 0.6;
+      if (i < 8 && want !== null && Math.abs(want - o.a) > 0.25 && Math.random() < 0.75) dy = Math.sign(want - o.a) * rnd(0.45, 0.9);
+      if (o.a < lo) dy = Math.abs(dy); else if (o.a > hi) dy = -Math.abs(dy);      // drift back home
+      const len = Math.hypot(dx, dy) || 1, speed = LAND[o.kind].speed || LAND_SPEED, vx = dx / len * speed, va = dy / len * speed;
+      if (!canFace(o, vx)) continue;
+      const ahead = s => [x + vx * s, o.a + va * s * PPS / H];
+      if (!noWorse(here, trouble(o, ...ahead(0.15))) || !noWorse(here, trouble(o, ...ahead(0.7)))) continue;
+      if (!covered && inMenu(x + vx * 0.7, y - va * 0.7)) continue;
+      face(o, vx); Object.assign(o, { vx, va, state: 'walk', t: rnd(1, 2.5) });
+      return;
+    }
+    rest(o, rnd(0.6, 1.2));
+  }
+
+  function stepLand(o, dt) {
+    const sp = LAND[o.kind], settled = cam === camTo;
+    if (o.hold) { if (!settled) return; o.hold = false; }           // wait for the climb to finish
+    o.t -= dt; o.age += dt; o.sinceTurn += dt; o.wait -= dt;
+    const x = o.x * W, y = yOf(o.a);
+    const covered = settled && y > -4 && y < H + 20 && inMenu(x, y);
+
+    // top priority: walk out from under any menu
+    if (covered && o.wait <= 0 && (!o.goal || inMenu(o.goal.x, yOf(o.goal.a)))) {
+      o.goal = escapeSpot(o); o.wait = 1.5;
+    }
+    if (o.goal) {
+      const dx = o.goal.x - x, dy = yOf(o.goal.a) - y, d = Math.hypot(dx, dy), step = (sp.speed || LAND_SPEED) * dt;
+      if (d <= step) { o.x = o.goal.x / W; o.a = o.goal.a; rest(o, rnd(0.4, 1)); return; }
+      const nx = x + dx / d * step, na = o.a - dy / d * step * PPS / H;
+      if (!noWorse(trouble(o, x, o.a), trouble(o, nx, na))) return rest(o, 0.5);
+      face(o, dx); o.state = 'walk'; o.t = 0.5; o.x = nx / W; o.a = na;
+      return;
+    }
+
+    if (o.t <= 0) {
+      if (o.state === 'walk' && sp.anim && !covered && Math.random() < 0.5) {
+        o.state = 'anim'; o.age = 0;
+        o.act = (o.kind === 'bear' || o.kind === 'polarbear') && Math.random() < 0.2 ? 'roar' : sp.anim;
+        o.t = o.kind === 'beaver' ? 1.2 : 1.8;
+      } else chooseWalk(o);
+    }
+    if (o.state !== 'walk') return;
+    const nx = x + o.vx * dt, na = o.a + o.va * dt * PPS / H;
+    if (!noWorse(trouble(o, x, o.a), trouble(o, nx, na)) || (!inMenu(x, y) && inMenu(nx, yOf(na)))) return rest(o, rnd(0.3, 0.8));
+    o.x = nx / W; o.a = na;
+  }
+
+  // birds fly straight across, over any menu
+  function stepBird(b, dt) {
+    b.x += b.dir * BIRD_SPEED * dt / W;
+    if (b.x > 1.2) b.x = -0.2; if (b.x < -0.2) b.x = 1.2;
+  }
+
+  let last = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    if (cam !== camTo) { const u = clamp((now - camStart) / camDur, 0, 1), e = u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2; cam = u >= 1 ? camTo : lerp(camFrom, camTo, e); dirty = true; }
+    if (dirty) paintBackground();
+    if (now - menusAt > 150) { menusAt = now; menus = menuFn().map(r => ({ l: r.left / PS - 2, r: r.right / PS + 2, t: r.top / PS - 2, b: r.bottom / PS + 2 })); }
+    if (arriving) placeArrivals();
+    ctx.drawImage(skyC, 0, 0);
+    ctx.globalAlpha = night ? 0.25 : 0.85;
+    for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 40) c.x = -60; const y = c.y*H + cam*H/PPS*0.12; const yy = ((y % (H*1.1)) + H*1.1) % (H*1.1);
+      const k = kit(ctx); k.E(c.x, yy, c.r*2, c.r*0.7, '#ffffff'); k.E(c.x - c.r*0.5, yy - c.r*0.5, c.r, c.r*0.8, '#ffffff'); k.E(c.x + c.r*0.8, yy - c.r*0.3, c.r*0.8, c.r*0.6, '#ffffff'); }
+    ctx.globalAlpha = 1;
+    ctx.drawImage(mtnC, 0, 0);
+
+    const list = [];
+    const cx = cabinX(), cy = yOf(CABIN_A);
+    for (const t of trees) {
+      const x = t.x * W, y = yOf(t.a);
+      if (y < -4 || y > H + 50 || !onGround(x, y)) continue;
+      if (Math.abs(x - cx) < 46 && t.a > CABIN_A - 1.1 && t.a < CABIN_A + 0.55) continue;
+      if (Math.abs(x - pondX()) < 52 && t.a > POND_A - 1 && t.a < POND_A + 0.45) continue;
+      if (Math.abs(x - trailX(t.a)) < 9) continue;
+      list.push({ y, draw: () => { const s = drawTree(t.size, t.snow, t.hue); ctx.drawImage(s, Math.round(x - s.width/2), Math.round(y - s.height + 2)); } });
+    }
+    if (cy > -10 && cy < H + 60) list.push({ y: cy, draw: () => {
+      ctx.drawImage(drawCabin(), Math.round(cx - 32), Math.round(cy - 48));
+      for (let i = 0; i < 6; i++) { const u = (now/2600 + i/6) % 1; ctx.globalAlpha = 0.6*(1 - u); kit(ctx).E(cx + 15 + Math.sin(u*6 + i)*3 + u*9, cy - 43 - u*26, 2 + u*4, 2 + u*3, '#eef2f8'); ctx.globalAlpha = 1; }
+    } });
+    for (const o of land) {
+      stepLand(o, dt);
+      const x = o.x * W, y = yOf(o.a);
+      if (y < -5 || y > H + 20 || !onGround(x, y)) continue;       // never draw an animal in mid-air
+      if (cam === camTo) { const bad = trouble(o, x, o.a); if (bad.biome > 1 || bad.pond > 0.15) continue; }   // nor somewhere it may not be
+      list.push({ y, draw: () => {
+        const pose = o.state === 'anim' ? o.act : 'walk';
+        const f = o.state === 'rest' ? 1 : pose === 'walk' ? Math.floor(o.age*7) % 4 : pose === 'slap' ? Math.min(3, Math.floor(o.age*5)) % 4 : Math.floor(o.age*(pose === 'shake' ? 12 : 3.5)) % 4;
+        const afloat = o.kind === 'duck' || (o.kind === 'beaver' && pondDist(x, y) < 0.95);
+        const hop = o.kind === 'rabbit' && o.state === 'walk' ? [1.5, 0.5, 0, 0.5][f] : 0;
+        const s = o.kind === 'beaver' && afloat
+          ? drawLand(o.kind, o.state === 'anim' ? 'swimslap' : 'swim', o.state === 'anim' ? Math.min(3, Math.floor(o.age*5)) : Math.floor(o.age*(o.state === 'walk' ? 4 : 1.5)) % 4)
+          : drawLand(o.kind, pose, f);
+        if (afloat) {                                          // wake and ripples
+          const u = (o.age * 1.3) % 1, w = 7 + u * 5;
+          ctx.fillStyle = `rgba(225,244,255,${0.9 - u * 0.6})`;
+          ctx.fillRect(x - w, y - 1, 4, 1); ctx.fillRect(x + w - 4, y - 1, 4, 1); ctx.fillRect(x - w * 0.6, y + 1, w * 1.2, 0.7);
+          if (o.state === 'walk') { ctx.fillRect(x - o.dir * (w + 3), y - 2, 3, 0.7); ctx.fillRect(x - o.dir * (w + 3), y + 1, 3, 0.7); }
+        }
+        ctx.save(); ctx.translate(Math.round(x * HR) / HR, Math.round(y * HR) / HR - hop); ctx.scale(o.dir * ANIMAL_SIZE, ANIMAL_SIZE);
+        ctx.fillStyle = 'rgba(10,20,30,.22)'; if (!afloat) ctx.fillRect(-11, -2, 22, 4); ctx.drawImage(s, -Math.round(24 * ANIMAL_SCALE), -Math.round(40 * ANIMAL_SCALE)); ctx.restore();
+      } });
+    }
+    list.sort((p, q) => p.y - q.y).forEach(e => e.draw());
+
+    for (const b of birds) {                                           // birds are always in front of the trees
+      const sp = BIRDS[b.kind]; b.ph += dt; stepBird(b, dt);
+      const flapping = !sp.soar || (b.ph % 4) < 1.4;
+      const f = flapping ? Math.floor(b.ph * (sp.fast ? 11 : 6)) % 4 : 1;
+      const s = drawBird(b.kind, f);
+      ctx.save(); ctx.translate(Math.round(b.x*W*HR) / HR, Math.round((b.y*H + Math.sin(b.ph*(sp.fast ? 3 : 1.4))*2)*HR) / HR); ctx.scale(b.dir * ANIMAL_SIZE, ANIMAL_SIZE); ctx.drawImage(s, -Math.round(24 * ANIMAL_SCALE), -Math.round(22 * ANIMAL_SCALE)); ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) { f.y += f.v*dt; f.x += Math.sin(now/900 + f.p)*4*dt + 2*dt; if (f.y > H) { f.y = -2; f.x = Math.random()*W; } if (f.x > W) f.x = 0; ctx.fillRect(Math.round(f.x), Math.round(f.y), f.s, f.s); }
+    requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    PS = clamp(Math.round(Math.min(innerHeight/270, innerWidth/170)), 2, 5);
+    const w = Math.ceil(innerWidth / PS), h = Math.ceil(innerHeight / PS);
+    if (w === W && h === H && skyC) return;
+    const widthChanged = Math.abs(w - W) > 20 || !trees.length;
+    W = w; H = h; cv.width = W * HR; cv.height = H * HR; ctx.setTransform(HR, 0, 0, HR, 0, 0); ctx.imageSmoothingEnabled = false;
+    skyC = canvas(W, H); mtnC = canvas(W, H); dirty = true;
+    if (widthChanged) plantTrees();
+    flakes = Array.from({ length: Math.round(W*H/1700) }, () => ({ x: Math.random()*W, y: Math.random()*H, v: rnd(7, 18), p: rnd(0, 9), s: Math.random() < 0.12 ? 2 : 1 }));
+  }
+
+  return {
+    init(el, gap, menuRects) {
+      cv = el; ctx = cv.getContext('2d'); gapFn = gap; menuFn = menuRects; resize(); populate(); setLevel(0);
+      clouds = [0.1, 0.3, 0.55, 0.8].map(y => ({ x: rnd(0, W), y, r: rnd(7, 13), v: rnd(2, 5) }));
+      arriving = true;                       // settle everyone somewhere permitted
+      addEventListener('resize', resize); requestAnimationFrame(frame);
+    },
+    setCamera(points, instant) {
+      if (points === camTo) return;
+      arriving = true; menusAt = 0;            // re-measure the new screen's menus
+      if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { cam = camTo = points; dirty = true; return; }
+      camFrom = cam; camTo = points; camStart = performance.now(); camDur = 700 + Math.min(1300, Math.abs(points - cam)*260);
+    },
+    setLevel,
+    setNight(v) { night = v; dirty = true; },
+    get camera() { return camTo; },
+    get birds() { return birds.map(b => b.kind); },
+  };
+})();
+
+/* ===================== CHIMES & JINGLES (synthesised, no audio files) ===================== */
+const Sound = (() => {
+  let ac, muted = false;
+  try { muted = localStorage.getItem('math160_ascent_muted') === '1'; } catch (e) {}
+  function note(freq, at, dur, type = 'triangle', vol = 0.14) {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const TUNES = {
+    begin:   () => [392, 523, 659, 784].forEach((f, i) => note(f, i*0.11, i === 3 ? 0.7 : 0.25)),
+    next:    () => { note(587, 0, 0.2); note(784, 0.1, 0.2); note(880, 0.2, 0.45); },
+    correct: () => { [523, 659, 784, 1047].forEach((f, i) => note(f, i*0.08, 0.5, 'sine', 0.16)); note(1568, 0.34, 0.7, 'sine', 0.07); },
+    wrong:   () => { note(330, 0, 0.22, 'sine', 0.16); note(262, 0.16, 0.45, 'sine', 0.16); },
+    summary: () => { [[523,0],[523,.14],[523,.28],[659,.42],[784,.7],[659,.9],[1047,1.08]].forEach(([f, t], i) => note(f, t, i === 6 ? 1 : 0.24, 'square', 0.06));
+                     [262, 330, 392].forEach(f => note(f, 1.08, 1.1, 'triangle', 0.08)); },
+  };
+  return {
+    play(name) {
+      if (muted) return;
+      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); TUNES[name](); } catch (e) {}
+    },
+    get muted() { return muted; },
+    toggle() { muted = !muted; try { localStorage.setItem('math160_ascent_muted', muted ? '1' : '0'); } catch (e) {} return muted; },
+  };
+})();
+  </script>
+  <script>
+    // =========================================================================
+    // 2. EXACT SCORING FORMULA & HELPERS
+    // =========================================================================
+    // wrong = 0 -> 5
+    // wrong = 1 -> 4
+    // wrong = 2 -> 3
+    // wrong = 3 -> 2
+    // wrong >= 3 -> 1 + 0.5^(wrong - 3)   (e.g., 4 -> 1.5, 5 -> 1.25, 6 -> 1.125...)
+    function getPotentialPoints(wrongCount) {
+      if (wrongCount === 0) return 5;
+      if (wrongCount === 1) return 4;
+      if (wrongCount === 2) return 3;
+      return 1 + Math.pow(0.5, wrongCount - 3);
+    }
+
+    function formatScore(val) {
+      // Clean formatting without unnecessary trailing zeros (up to 4 decimals for small fractions)
+      return Number(val.toFixed(4)).toString();
+    }
+
+    function normalizeAnswer(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/[()]/g, '')
+        .replace(/^\+/, '');
+    }
+
+    const STORAGE_KEYS = {
+      SETS: 'math160_ascent_sets_v1',
+      STATS: 'math160_ascent_stats_v1',
+      PROGRESS: 'math160_ascent_progress_v1',
+      THEME: 'math160_ascent_theme_v1',
+    };
+
+    const EPOCH_DATE = new Date('2026-12-19T00:00:00'); // Anchor date for Ascent #1
+
+    function getLocalDateKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function getAscentNumber(date = new Date()) {
+      const todayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const diff = Math.round((todayStart - EPOCH_DATE) / 86400000) + 1;
+      return Math.max(1, diff);
+    }
+
+    function loadSets() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.SETS);
+        if (s) {
+          const parsed = JSON.parse(s);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SETS));
+    }
+
+    function saveSets(sets) {
+      localStorage.setItem(STORAGE_KEYS.SETS, JSON.stringify(sets));
+    }
+
+    function loadStats() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.STATS);
+        if (s) return JSON.parse(s);
+      } catch (e) {}
+      return { currentStreak: 0, maxStreak: 0, totalAscents: 0, lastCompletedDate: null };
+    }
+
+    // a streak that skipped a day is over
+    function expireStreak() {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      if (stats.lastCompletedDate !== getLocalDateKey() && stats.lastCompletedDate !== getLocalDateKey(y)) stats.currentStreak = 0;
+    }
+
+    function saveStats(stats) {
+      localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(stats));
+    }
+
+    function loadAllProgress() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+        if (s) return JSON.parse(s);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveAllProgress(map) {
+      localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(map));
+    }
+
+    let dailySets = loadSets();
+    let stats = loadStats();
+    expireStreak();
+    let allProgress = loadAllProgress();
+
+    const todayKey = getLocalDateKey();
+    const todayAscentNumber = getAscentNumber();
+    const todaySetIndex = (todayAscentNumber - 1) % dailySets.length;
+
+    let activeSetIndex = todaySetIndex;
+    let isArchiveMode = false;
+    let activeStageIndex = 0; // 0 to 3
+    let view = 'home';        // 'home' | 'problem' | 'summary'
+    let reviewing = false;
+
+    function getCurrentProgressKey() {
+      return isArchiveMode ? `archive_${dailySets[activeSetIndex].id}` : `daily_${todayKey}`;
+    }
+
+    function getDayState() {
+      const key = getCurrentProgressKey();
+      if (!allProgress[key]) {
+        allProgress[key] = {
+          completed: false,
+          stages: [
+            { wrong: 0, solved: false, score: 0, hintOpened: false },
+            { wrong: 0, solved: false, score: 0, hintOpened: false },
+            { wrong: 0, solved: false, score: 0, hintOpened: false },
+            { wrong: 0, solved: false, score: 0, hintOpened: false },
+          ],
+        };
+      }
+      return allProgress[key];
+    }
+
+    // =========================================================================
+    // 3. UI UTILITIES (KaTeX, Toast, Theme, Mountain SVG, Confetti)
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function renderMathIn(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+          ],
+          throwOnError: false,
+        });
+      } catch (e) {}
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, theme);
+      Scene.setNight(theme === 'dark');
+    }
+
+    const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    });
+
+    function launchConfetti() {
+      const colors = ['#2E6B56', '#6EE7B7', '#3B6E8C', '#F59E0B', '#F472B6', '#FFFFFF'];
+      for (let i = 0; i < 70; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'confetti-dot';
+        dot.style.left = `${window.innerWidth / 2}px`;
+        dot.style.top = `${window.innerHeight * 0.38}px`;
+        dot.style.backgroundColor = colors[i % colors.length];
+        const angle = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 240;
+        dot.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty('--dy', `${Math.sin(angle) * dist + 70}px`);
+        dot.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 1700);
+      }
+    }
+
+    // =========================================================================
+    // 4. INVISIBLE TIMER (runs only while an unsolved problem is on screen)
+    // =========================================================================
+    let timing = null; // { st, since }
+    function stopTimer() {
+      if (!timing) return;
+      timing.st.ms = (timing.st.ms || 0) + (performance.now() - timing.since);
+      timing = null;
+      saveAllProgress(allProgress);
+    }
+    function syncTimer() {
+      const st = view === 'problem' ? getDayState().stages[activeStageIndex] : null;
+      const want = st && !st.solved && !document.hidden ? st : null;
+      if (timing && timing.st === want) return;
+      stopTimer();
+      if (want) timing = { st: want, since: performance.now() };
+    }
+    document.addEventListener('visibilitychange', syncTimer);
+    window.addEventListener('pagehide', stopTimer);
+
+    const secs = ms => (ms == null ? '—' : `${(ms / 1000).toFixed(1)}s`);
+    function setTime(state) {
+      return state.stages.every(s => s.solved && s.ms != null) ? state.stages.reduce((t, s) => t + s.ms, 0) : null;
+    }
+
+    // =========================================================================
+    // 5. CORE RENDERING LOGIC
+    // =========================================================================
+    const CLICK_CLIMB = 0.5;
+    const CLIMB_SCALE = 17 / 22.5;   // perfect 4-problem climb = the same height as a perfect 3-problem one
+    const climbTo = points => Scene.setCamera(points * CLIMB_SCALE);
+    const solvedScore = (state, upTo = 4) => state.stages.slice(0, upTo).reduce((s, st) => s + (st.solved ? st.score : 0), 0);
+    // where you stood while working on problem idx (one half-point climb per button press)
+    const standingAt = (state, idx) => CLICK_CLIMB * (idx + 1) + solvedScore(state, idx);
+
+    function updateStatsUI() {
+      for (const [id, v] of [['headerStreak', stats.currentStreak], ['statStreak', stats.currentStreak], ['statMax', stats.maxStreak],
+        ['statTotal', stats.totalAscents], ['sumStreak', stats.currentStreak], ['sumMax', stats.maxStreak]]) {
+        document.getElementById(id).textContent = v;
+      }
+    }
+
+    function renderApp() {
+      const set = dailySets[activeSetIndex];
+      const dayState = getDayState();
+
+      document.getElementById('archiveBanner').classList.toggle('hidden', !isArchiveMode);
+      document.getElementById('archiveBannerLabel').textContent = set.title || `Set #${activeSetIndex + 1}`;
+      document.getElementById('ascentDayBadge').textContent = isArchiveMode ? `Practice Set #${activeSetIndex + 1}` : `Ascent #${todayAscentNumber}`;
+      document.getElementById('ascentDateLabel').textContent = isArchiveMode
+        ? (set.title || '')
+        : new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      updateStatsUI();
+
+      document.getElementById('homeSection').classList.toggle('hidden', view !== 'home');
+      document.getElementById('problemSection').classList.toggle('hidden', view !== 'problem');
+      document.getElementById('completionSection').classList.toggle('hidden', view !== 'summary');
+
+      if (view === 'home') {
+        Scene.setCamera(0);
+        Scene.setLevel(0);
+      } else if (view === 'summary') {
+        climbTo(solvedScore(dayState) + CLICK_CLIMB * 5);
+        Scene.setLevel(3);
+        renderCompletionSummary(set, dayState, solvedScore(dayState));
+      } else {
+        const st = dayState.stages[activeStageIndex];
+        const climbed = st.solved && !reviewing ? st.score : 0;
+        climbTo(standingAt(dayState, activeStageIndex) + climbed);
+        Scene.setLevel(activeStageIndex + (climbed ? 1 : 0));
+        renderActiveProblem(set.problems[activeStageIndex], st, activeStageIndex);
+      }
+      syncTimer();
+    }
+
+    function renderActiveProblem(problem, stageState, idx) {
+      document.getElementById('stageLabel').textContent = `Problem ${idx + 1} of 4 • ${problem.stage || 'Climb'}`;
+      document.getElementById('elevationValue').textContent = formatScore(solvedScore(getDayState(), reviewing ? idx : 4));
+
+      const potential = getPotentialPoints(stageState.wrong);
+      document.getElementById('potentialPointsPill').classList.toggle('hidden', stageState.solved);
+      document.getElementById('potentialPointsValue').textContent = formatScore(potential);
+      document.getElementById('potentialPointsUnit').textContent = potential === 1 ? 'pt' : 'pts';
+      document.getElementById('wrongCounterLabel').textContent = `Incorrect guesses: ${stageState.wrong}`;
+
+      const promptBox = document.getElementById('promptBox');
+      promptBox.innerHTML = (problem.prompt || '').replace(/\n/g, '<br/>');
+      renderMathIn(promptBox);
+
+      // Hint Unlock Rule (strictly locked until wrong >= 2)
+      const hintLockedBar = document.getElementById('hintLockedBar');
+      const revealHintBtn = document.getElementById('revealHintBtn');
+      const hintContentBox = document.getElementById('hintContentBox');
+      const hasHint = Boolean(problem.hint && problem.hint.trim());
+
+      if (!hasHint) {
+        hintLockedBar.classList.add('hidden');
+        revealHintBtn.classList.add('hidden');
+        hintContentBox.classList.add('hidden');
+      } else if (stageState.wrong < 2 && !stageState.solved) {
+        hintLockedBar.classList.remove('hidden');
+        document.getElementById('hintLockedText').textContent = `Hint unlocks after 2 incorrect guesses (${2 - stageState.wrong} remaining)`;
+        revealHintBtn.classList.add('hidden');
+        hintContentBox.classList.add('hidden');
+      } else {
+        hintLockedBar.classList.add('hidden');
+        revealHintBtn.classList.remove('hidden');
+        document.getElementById('hintText').innerHTML = (problem.hint || '').replace(/\n/g, '<br/>');
+        renderMathIn(document.getElementById('hintText'));
+        hintContentBox.classList.toggle('hidden', !stageState.hintOpened);
+        document.getElementById('revealHintLabel').textContent = stageState.hintOpened ? 'Hide Hint' : 'Show Unlocked Hint';
+      }
+
+      document.getElementById('feedbackBanner').classList.add('hidden');
+      const answerForm = document.getElementById('answerForm');
+      const solutionPanel = document.getElementById('solutionPanel');
+      const answerInput = document.getElementById('answerInput');
+      document.getElementById('navRow').classList.toggle('hidden', !stageState.solved);
+
+      if (stageState.solved) {
+        answerForm.classList.add('hidden');
+        solutionPanel.classList.remove('hidden');
+        document.getElementById('earnedBadge').textContent = `+${formatScore(stageState.score)} pts earned`;
+        document.getElementById('officialAnswer').textContent = (problem.answers && problem.answers[0]) || '';
+        const solBody = document.getElementById('solutionBody');
+        solBody.innerHTML = (problem.solution || '').replace(/\n/g, '<br/>');
+        renderMathIn(solBody);
+
+        const allDone = getDayState().stages.every(s => s.solved);
+        document.getElementById('prevStageBtn').classList.toggle('hidden', !(reviewing && idx > 0));
+        document.getElementById('nextStageBtn').textContent =
+          (reviewing ? idx < 3 : !allDone) ? 'Next Problem →' : 'View Summary →';
+      } else {
+        answerForm.classList.remove('hidden');
+        solutionPanel.classList.add('hidden');
+        answerInput.value = '';
+        setTimeout(() => answerInput.focus({ preventScroll: true }), 50);
+      }
+    }
+
+    function getScoreSquare(score) {
+      if (score >= 5) return '🟩';
+      if (score >= 4) return '🟦';
+      if (score >= 3) return '🟨';
+      if (score >= 2) return '🟧';
+      return '🟥';
+    }
+
+    function renderCompletionSummary(set, dayState, totalScore) {
+      const label = isArchiveMode ? `Practice Set #${activeSetIndex + 1}` : `Math 160 Ascent #${todayAscentNumber}`;
+      document.getElementById('compDayLabel').textContent = label;
+      document.getElementById('compTotalScore').textContent = formatScore(totalScore);
+      document.getElementById('compTotalTime').textContent = secs(setTime(dayState));
+
+      const bd = document.getElementById('compBreakdown');
+      bd.innerHTML = '';
+      dayState.stages.forEach((st, idx) => {
+        const div = document.createElement('div');
+        div.className = 'p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900';
+        div.innerHTML = `
+          <div class="text-[11px] font-mono text-slate-500">Problem ${idx + 1}</div>
+          <div class="font-mono text-lg font-bold text-[#2E6B56] dark:text-emerald-400">${formatScore(st.score)} pts</div>
+          <div class="text-[11px] text-slate-500">${st.wrong === 0 ? '1 try' : `${st.wrong + 1} tries`}</div>
+          <div class="font-mono text-xs mt-0.5">⏱ ${secs(st.ms)}</div>
+        `;
+        bd.appendChild(div);
+      });
+
+      // average and shortest time across every daily set you have finished
+      const times = Object.entries(allProgress)
+        .filter(([key]) => key.startsWith('daily_'))
+        .map(([, state]) => setTime(state))
+        .filter(t => t != null);
+      document.getElementById('sumAvgTime').textContent = secs(times.length ? times.reduce((a, b) => a + b, 0) / times.length : null);
+      document.getElementById('sumBestTime').textContent = secs(times.length ? Math.min(...times) : null);
+
+      document.getElementById('sharePreviewBox').textContent = getShareText(totalScore);
+    }
+
+    function getShareText(totalScore) {
+      const num = isArchiveMode ? (activeSetIndex + 1) : todayAscentNumber;
+      const dayState = getDayState();
+      const squares = dayState.stages.map(st => getScoreSquare(st.score)).join('');
+      return `Math 160 Ascent #${num}\nMy peak: ${formatScore(totalScore)}\n${squares}\nTry out your climb at https://rwmorrill.github.io/math160-ascent/\n⛰️⛰️⛰️⛰️⛰️⛰️`;
+    }
+
+    // Hint Button Toggle
+    document.getElementById('revealHintBtn').addEventListener('click', () => {
+      const dayState = getDayState();
+      const st = dayState.stages[activeStageIndex];
+      st.hintOpened = !st.hintOpened;
+      saveAllProgress(allProgress);
+      document.getElementById('hintContentBox').classList.toggle('hidden', !st.hintOpened);
+      document.getElementById('revealHintLabel').textContent = st.hintOpened ? 'Hide Hint' : 'Show Unlocked Hint';
+    });
+
+    // Answer Submission
+    document.getElementById('answerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('answerInput').value.trim();
+      if (!raw) {
+        showToast('Enter an answer first.');
+        return;
+      }
+
+      const set = dailySets[activeSetIndex];
+      const prob = set.problems[activeStageIndex];
+      const dayState = getDayState();
+      const st = dayState.stages[activeStageIndex];
+      if (st.solved) return;
+
+      const norm = normalizeAnswer(raw);
+      const accepted = (prob.answers || []).map(normalizeAnswer);
+      const isCorrect = accepted.includes(norm);
+
+      Sound.play(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) {
+        stopTimer();
+        const earned = getPotentialPoints(st.wrong);
+        st.solved = true;
+        st.score = earned;
+
+        // Check if all 4 are now complete
+        const allDone = dayState.stages.every(s => s.solved);
+        if (allDone && !dayState.completed) {
+          dayState.completed = true;
+          if (!isArchiveMode) {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yKey = getLocalDateKey(yesterday);
+            if (stats.lastCompletedDate === yKey) {
+              stats.currentStreak += 1;
+            } else if (stats.lastCompletedDate !== todayKey) {
+              stats.currentStreak = 1;
+            }
+            stats.maxStreak = Math.max(stats.maxStreak, stats.currentStreak);
+            stats.totalAscents += 1;
+            stats.lastCompletedDate = todayKey;
+            saveStats(stats);
+          }
+        }
+        launchConfetti();
+        document.activeElement.blur();
+
+        saveAllProgress(allProgress);
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        const banner = document.getElementById('feedbackBanner');
+        banner.className = 'mt-4 p-4 rounded-2xl text-sm font-medium bg-emerald-50 text-[#2E6B56] dark:bg-emerald-950/40 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 ';
+        banner.innerHTML = `✅ <strong>Correct!</strong> You climbed <strong>+${formatScore(earned)} pts</strong> higher.`;
+        banner.classList.remove('hidden');
+      } else {
+        st.wrong += 1;
+        saveAllProgress(allProgress);
+
+        const card = document.getElementById('mainCard');
+        card.classList.remove('shake-now');
+        void card.offsetWidth;
+        card.classList.add('shake-now');
+
+        renderApp();
+        const banner = document.getElementById('feedbackBanner');
+        banner.className = 'mt-4 p-4 rounded-2xl text-sm font-medium bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300 border border-red-200 dark:border-red-800';
+        const nextPts = formatScore(getPotentialPoints(st.wrong));
+        banner.innerHTML = st.wrong === 2
+          ? `Not quite! <strong>Hint unlocked</strong> above. Next correct guess is worth <strong>${nextPts} pts</strong>.`
+          : `Not quite — try again! Next correct guess is worth <strong>${nextPts} pts</strong>.`;
+        banner.classList.remove('hidden');
+      }
+    });
+
+    // ---------- navigation ----------
+    function go(nextView, idx = 0, isReview = false) {
+      view = nextView; activeStageIndex = idx; reviewing = isReview;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function showSummary() { Sound.play('summary'); go('summary'); launchConfetti(); }
+
+    document.getElementById('beginBtn').addEventListener('click', () => {
+      const next = getDayState().stages.findIndex(s => !s.solved);
+      if (next === -1) return showSummary();
+      Sound.play('begin');
+      go('problem', next);
+    });
+    document.getElementById('nextStageBtn').addEventListener('click', () => {
+      if (reviewing && activeStageIndex < 3) { Sound.play('next'); return go('problem', activeStageIndex + 1, true); }
+      const next = getDayState().stages.findIndex(s => !s.solved);
+      if (next === -1) return showSummary();
+      Sound.play('next');
+      go('problem', next);
+    });
+    document.getElementById('prevStageBtn').addEventListener('click', () => {
+      Sound.play('next');
+      go('problem', activeStageIndex - 1, true);
+    });
+    document.getElementById('reviewSolutionsBtn').addEventListener('click', () => {
+      Sound.play('next');
+      go('problem', 3, true);
+    });
+    const muteBtn = document.getElementById('muteBtn');
+    muteBtn.textContent = Sound.muted ? '🔇' : '🔊';
+    muteBtn.addEventListener('click', () => { muteBtn.textContent = Sound.toggle() ? '🔇' : '🔊'; });
+
+    // Share Results (Exact Requested Format)
+    document.getElementById('shareResultsBtn').addEventListener('click', () => {
+      const dayState = getDayState();
+      const totalScore = dayState.stages.reduce((s, st) => s + (st.solved ? st.score : 0), 0);
+      const text = getShareText(totalScore);
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied results to clipboard!');
+      } catch (e) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // =========================================================================
+    // 5. STATS & ARCHIVE MODALS
+    // =========================================================================
+    document.getElementById('openStatsBtn').addEventListener('click', () => {
+      updateStatsUI();
+      document.getElementById('statsModal').classList.remove('hidden');
+    });
+    document.getElementById('closeStatsBtn').addEventListener('click', () => {
+      document.getElementById('statsModal').classList.add('hidden');
+    });
+
+    document.getElementById('openArchiveBtn').addEventListener('click', () => {
+      const list = document.getElementById('archiveList');
+      list.innerHTML = '';
+      dailySets.forEach((s, idx) => {
+        const key = idx === todaySetIndex ? `daily_${todayKey}` : `archive_${s.id}`;
+        const prog = allProgress[key];
+        const done = prog && prog.stages.every(st => st.solved);
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/70 flex items-center justify-between gap-3 transition-colors';
+        btn.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-xs font-bold text-slate-500">#${idx + 1}</span>
+              <span class="text-sm font-semibold">${s.title || `Set #${idx + 1}`}</span>
+              ${idx === todaySetIndex ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-[#2E6B56] dark:bg-emerald-950 dark:text-emerald-300">Today</span>' : ''}
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">4 problems &bull; 20 pts max</p>
+          </div>
+          <span>${done ? '🏔️' : '→'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          activeSetIndex = idx;
+          isArchiveMode = (idx !== todaySetIndex);
+          document.getElementById('archiveModal').classList.add('hidden');
+          go('home');
+        });
+        list.appendChild(btn);
+      });
+      document.getElementById('archiveModal').classList.remove('hidden');
+    });
+    document.getElementById('closeArchiveBtn').addEventListener('click', () => {
+      document.getElementById('archiveModal').classList.add('hidden');
+    });
+    document.getElementById('returnTodayBtn').addEventListener('click', () => {
+      activeSetIndex = todaySetIndex;
+      isArchiveMode = false;
+      go('home');
+    });
+    document.getElementById('brandBtn').addEventListener('click', () => {
+      activeSetIndex = todaySetIndex;
+      isArchiveMode = false;
+      go('home');
+    });
+
+    // =========================================================================
+    // 6. INSTRUCTOR QUESTION MANAGER
+    // =========================================================================
+    function renderSetsManagerList() {
+      const container = document.getElementById('setsListContainer');
+      container.innerHTML = '';
+      dailySets.forEach((s, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex items-center justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="font-semibold text-sm">${s.title || `Daily Set #${idx + 1}`}</div>
+            <div class="text-xs text-slate-500 font-mono mt-0.5">4 problems &bull; ID: ${s.id}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button data-edit="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Edit</button>
+            <button data-del="${idx}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30">Delete</button>
+          </div>
+        `;
+        card.querySelector(`[data-edit="${idx}"]`).addEventListener('click', () => openSetForm(idx));
+        card.querySelector(`[data-del="${idx}"]`).addEventListener('click', () => {
+          if (dailySets.length <= 1) {
+            showToast('At least 1 daily set is required.');
+            return;
+          }
+          dailySets.splice(idx, 1);
+          saveSets(dailySets);
+          renderSetsManagerList();
+          showToast('Set deleted.');
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function openSetForm(index = -1) {
+      document.getElementById('editSetIndex').value = index;
+      const form = document.getElementById('setEditorForm');
+      form.classList.remove('hidden');
+      document.getElementById('setEditorTitle').textContent = index >= 0 ? `Edit Set #${index + 1}` : 'New Daily 4-Problem Set';
+
+      const setObj = index >= 0
+        ? dailySets[index]
+        : {
+            id: `day_${Date.now()}`,
+            title: `Day ${dailySets.length + 1}`,
+            problems: [
+              { stage: 'Warm-Up', prompt: '', answers: [''], hint: '', solution: '' },
+              { stage: 'Ridge Walk', prompt: '', answers: [''], hint: '', solution: '' },
+              { stage: 'Cliff Climb', prompt: '', answers: [''], hint: '', solution: '' },
+              { stage: 'Summit Push', prompt: '', answers: [''], hint: '', solution: '' },
+            ],
+          };
+
+      document.getElementById('setTitleInput').value = setObj.title || '';
+      const container = document.getElementById('setProblemsEditorContainer');
+      container.innerHTML = '';
+
+      setObj.problems.forEach((p, i) => {
+        const block = document.createElement('div');
+        block.className = 'p-4 rounded-xl bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2.5';
+        block.innerHTML = `
+          <div class="text-xs font-mono font-bold text-[#2E6B56] dark:text-emerald-400">Problem ${i + 1} (${p.stage || `Stage ${i + 1}`})</div>
+          <textarea data-p-prompt="${i}" rows="2" placeholder="Prompt (supports $inline$ and $$display$$ LaTeX)" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent text-xs sm:text-sm">${p.prompt || ''}</textarea>
+          <div data-p-preview="${i}" class="p-2 rounded-lg bg-[#F7F8F6] dark:bg-slate-900 text-xs sm:text-sm text-center min-h-[32px]"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input data-p-answers="${i}" type="text" placeholder="Accepted answers (comma-separated)" value="${(p.answers || []).join(', ')}" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent font-mono text-xs" />
+            <input data-p-hint="${i}" type="text" placeholder="Hint (unlocks after 2 wrong)" value="${p.hint || ''}" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent text-xs" />
+          </div>
+          <textarea data-p-sol="${i}" rows="2" placeholder="Worked solution (supports LaTeX)" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent text-xs">${p.solution || ''}</textarea>
+        `;
+        const promptInput = block.querySelector(`[data-p-prompt="${i}"]`);
+        const previewEl = block.querySelector(`[data-p-preview="${i}"]`);
+        const updatePreview = () => {
+          previewEl.innerHTML = promptInput.value.replace(/\n/g, '<br/>');
+          renderMathIn(previewEl);
+        };
+        promptInput.addEventListener('input', updatePreview);
+        setTimeout(updatePreview, 30);
+        container.appendChild(block);
+      });
+    }
+
+    document.getElementById('openManageBtn').addEventListener('click', () => {
+      document.getElementById('manageModal').classList.remove('hidden');
+      renderSetsManagerList();
+    });
+    document.getElementById('closeManageBtn').addEventListener('click', () => {
+      document.getElementById('manageModal').classList.add('hidden');
+      activeSetIndex = Math.min(activeSetIndex, dailySets.length - 1);
+      renderApp();
+    });
+    document.getElementById('addSetBtn').addEventListener('click', () => openSetForm(-1));
+    document.getElementById('cancelSetEditBtn').addEventListener('click', () => {
+      document.getElementById('setEditorForm').classList.add('hidden');
+    });
+
+    document.getElementById('setEditorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idx = Number(document.getElementById('editSetIndex').value);
+      const stages = ['Warm-Up', 'Ridge Walk', 'Cliff Climb', 'Summit Push'];
+      const problems = [0, 1, 2, 3].map(i => ({
+        stage: stages[i],
+        prompt: document.querySelector(`[data-p-prompt="${i}"]`).value.trim(),
+        answers: document.querySelector(`[data-p-answers="${i}"]`).value.split(',').map(s => s.trim()).filter(Boolean),
+        hint: document.querySelector(`[data-p-hint="${i}"]`).value.trim(),
+        solution: document.querySelector(`[data-p-sol="${i}"]`).value.trim(),
+      }));
+
+      const obj = {
+        id: idx >= 0 ? dailySets[idx].id : `day_${Date.now()}`,
+        title: document.getElementById('setTitleInput').value.trim(),
+        problems,
+      };
+
+      if (idx >= 0) {
+        dailySets[idx] = obj;
+        showToast('Daily set updated!');
+      } else {
+        dailySets.push(obj);
+        showToast('Daily set added!');
+      }
+      saveSets(dailySets);
+      document.getElementById('setEditorForm').classList.add('hidden');
+      renderSetsManagerList();
+    });
+
+    // Export / Import / Reset JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(dailySets, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'math-160-ascent-questions.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON!');
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error();
+          dailySets = parsed;
+          saveSets(dailySets);
+          renderSetsManagerList();
+          showToast(`Imported ${dailySets.length} daily sets!`);
+        } catch (err) {
+          showToast('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+      dailySets = JSON.parse(JSON.stringify(DEFAULT_SETS));
+      saveSets(dailySets);
+      renderSetsManagerList();
+      showToast('Reset to default 5-day bank.');
+    });
+
+    // =========================================================================
+    // 7. INITIALIZE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      Scene.init(document.getElementById('world'), () => {
+        if (view !== 'problem') return null;
+        const r = document.getElementById('viewGap').getBoundingClientRect();
+        return r.top + r.height / 2;
+      }, () => [...document.querySelectorAll('header, .panel, #beginBtn, #homeSection h2, #navRow button, #feedbackBanner')]
+        .map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0));
+      Scene.setNight(document.documentElement.classList.contains('dark'));
+      const init = () => renderApp();
+      if (typeof renderMathInElement === 'function') {
+        init();
+      } else {
+        setTimeout(init, 180);
+      }
+    });
+  </script>
+</body>
+</html>
